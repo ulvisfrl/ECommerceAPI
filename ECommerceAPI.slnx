@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Core/ECommerce.Application/ECommerce.Application.csproj" />
+    <Project Path="Core/ECommerce.Domain/ECommerce.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Infrastructure/ECommerce.Infrastructure/ECommerce.Infrastructure.csproj" />
+    <Project Path="Infrastructure/ECommerce.Persistence/ECommerce.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="Presentation/ECommerce.API/ECommerce.API.csproj" />
+  </Folder>
+</Solution>
