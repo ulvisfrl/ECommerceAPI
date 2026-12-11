@@ -1,4 +1,5 @@
 ﻿using ECommerce.Application.Common.Paginations;
+using ECommerce.Application.Common.Sortings;
 using ECommerce.Application.Converters;
 using ECommerce.Application.DTOs.Categories;
 using ECommerce.Application.Exceptions;
@@ -47,7 +48,10 @@ namespace ECommerce.Application.Services
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task<PagedResponse<CategoryResponseDto>> GetAllAsync(Pagination pagination, CategoryFilterDto filter)
+        public async Task<PagedResponse<CategoryResponseDto>> GetAllAsync(
+            Pagination pagination,
+            CategoryFilterDto filter,
+            Sorting sorting)
         {
             var query = _categoryRepository.GetAll();
 
@@ -56,10 +60,20 @@ namespace ECommerce.Application.Services
                 query = query.Where(x => x.Name.ToLower().Contains(filter.Name.Trim().ToLower()));
             }
 
+            query = sorting.SortBy?.ToLower() switch
+            {
+                "name" => sorting.IsDescending
+                ? query.OrderByDescending(x => x.Name).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.Name).ThenBy(x => x.Id),
+                "createdat" => sorting.IsDescending
+                ? query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id),
+                _ => query.OrderBy(x => x.Name).ThenBy(x => x.Id)
+            };
+
             var totalCount = await query.CountAsync();
 
             var categories = await query
-                .OrderBy(x => x.Name)
                 .Skip((pagination.PageNumber - 1) * pagination.PageSize)
                 .Take(pagination.PageSize)
                 .ToListAsync();
