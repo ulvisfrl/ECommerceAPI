@@ -1,7 +1,11 @@
-﻿using ECommerce.Application.Exceptions;
+﻿using ECommerce.Application.Common.Paginations;
+using ECommerce.Application.DTOs.Users;
+using ECommerce.Application.Exceptions;
 using ECommerce.Application.Interfaces.Services;
+using ECommerce.Persistence.Converters;
 using ECommerce.Persistence.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,13 +23,9 @@ namespace ECommerce.Persistence.Services
             _roleManager = roleManager;
         }
 
-
         public async Task AssignRoleAsync(Guid id, string role)
         {
-            var user = await _userManager.FindByIdAsync(id.ToString());
-
-            if (user is null || user.IsDeleted)
-                throw new NotFoundException("User not found.");
+            var user = await GetUserOrThrowAsync(id);
 
             if (!await _roleManager.RoleExistsAsync(role))
                 throw new NotFoundException("Role not found.");
@@ -42,12 +42,110 @@ namespace ECommerce.Persistence.Services
             }
         }
 
+        public async Task ActivateUserAsync(Guid userId)
+        {
+            var user = await GetUserOrThrowAsync(userId);
+
+            if (user.IsActive)
+                throw new BadRequestException("User is already active.");
+
+            user.IsActive = true;
+            user.UpdateAt = DateTime.UtcNow;
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+                throw new BadRequestException("Failed to activate user.");
+        }
+
+        public async Task DeactivateUserAsync(Guid userId)
+        {
+            var user = await GetUserOrThrowAsync(userId);
+
+            if (!user.IsActive)
+                throw new BadRequestException("User is already inactive.");
+
+            user.IsActive = false;
+            user.UpdateAt = DateTime.UtcNow;
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+                throw new BadRequestException("Failed to deactivate user.");
+        }
+
+        public async Task DeleteUserAsync(Guid userId)
+        {
+            var user = await GetUserOrThrowAsync(userId);
+
+            user.IsDeleted = true;
+            user.IsActive = false;
+            user.DeletedAt = DateTime.UtcNow;
+            user.UpdateAt = DateTime.UtcNow;
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+                throw new BadRequestException("Failed to delete user.");
+        }
+
+        public async Task<PagedResponse<UserResponseDto>> GetAllUsersAsync(Pagination pagination)
+        {
+            var query = _userManager.Users
+                .AsNoTracking()
+                .Where(x => !x.IsDeleted)
+                .OrderByDescending(x => x.CreatedAt)
+                .ThenBy(x => x.Id);
+
+            var totalCount = await query.CountAsync();
+
+            var users = await query
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .ToListAsync();
+                
+            var result = new List<UserResponseDto>();
+
+            foreach (var user in users)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+
+                result.Add(UserConverter.ToDto(user, roles));
+            }
+
+            return new PagedResponse<UserResponseDto>
+            {
+                Items = result,
+                PageNumber = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                TotalCount = totalCount
+            };
+        }
+
+        public async Task<UserResponseDto> GetProfileAsync(Guid userId)
+        {
+            var user = await GetUserOrThrowAsync(userId);
+
+            if (!user.IsActive)
+                throw new UnauthorizedException("Account is inactive");
+
+            var roles = await _userManager.GetRolesAsync(user);
+
+            return UserConverter.ToDto(user, roles);
+        }
+
+        public async Task<UserResponseDto> GetUserByIdAsync(Guid userId)
+        {
+            var user = await GetUserOrThrowAsync(userId);
+
+            var roles = await _userManager.GetRolesAsync(user);
+
+            return UserConverter.ToDto(user, roles);
+        }
+
         public async Task RemoveRoleAsync(Guid id, string role)
         {
-            var user = await _userManager.FindByIdAsync(id.ToString());
-
-            if (user is null || user.IsDeleted)
-                throw new NotFoundException("User not found.");
+            var user = await GetUserOrThrowAsync(id);
 
             if (!await _userManager.IsInRoleAsync(user, role))
                 throw new BadRequestException("User does not have this role.");
@@ -59,6 +157,45 @@ namespace ECommerce.Persistence.Services
                 var errors = string.Join(", ", result.Errors.Select(x => x.Description));
                 throw new BadRequestException(errors);
             }
+        }
+
+        public async Task<UserResponseDto> UpdateProfileAsync(Guid userId, UpdateProfileDto dto)
+        {
+            var user = await GetUserOrThrowAsync(userId);
+
+            if (!user.IsActive)
+                throw new UnauthorizedException("Account is inactive.");
+
+            if (dto.UserName is not null)
+            {
+                var existingUser = await _userManager.FindByNameAsync(dto.UserName.Trim());
+
+                if (existingUser is not null && existingUser.Id != userId)
+                    throw new ConflictException("Username already exists.");
+            }
+
+            UserConverter.Update(user, dto);
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+            {
+                throw new BadRequestException(string.Join(", ", result.Errors.Select(x => x.Description)));
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+
+            return UserConverter.ToDto(user, roles);
+        }
+
+        private async Task<AppUser> GetUserOrThrowAsync(Guid userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+
+            if (user is null || user.IsDeleted)
+                throw new NotFoundException("User not found.");
+
+            return user;
         }
     }
 }

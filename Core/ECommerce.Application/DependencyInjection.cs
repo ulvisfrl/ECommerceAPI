@@ -20,6 +20,7 @@ namespace ECommerce.Application
             services.AddScoped<IProductService, ProductService>();
             services.AddValidatorsFromAssemblyContaining<CreateCategoryValidator>();
             services.AddScoped<ICartService, CartService>();
+            services.AddScoped<IOrderService, OrderService>();
 
             return services;
         }

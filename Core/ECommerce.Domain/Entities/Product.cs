@@ -16,6 +16,7 @@ namespace ECommerce.Domain.Entities
         public Category Category { get; set; }
 
         public ICollection<CartItem> CartItems { get; set; }
+        public ICollection<OrderItem> OrderItems { get; set; }
 
     }
 }

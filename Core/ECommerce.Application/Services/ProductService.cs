@@ -1,4 +1,6 @@
-﻿using ECommerce.Application.Converters;
+﻿using ECommerce.Application.Common.Paginations;
+using ECommerce.Application.Common.Sortings;
+using ECommerce.Application.Converters;
 using ECommerce.Application.DTOs.Products;
 using ECommerce.Application.Exceptions;
 using ECommerce.Application.Interfaces;
@@ -47,11 +49,59 @@ namespace ECommerce.Application.Services
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task<List<ProductResponseDto>> GetAllAsync()
+        public async Task<PagedResponse<ProductResponseDto>> GetAllAsync(Pagination pagination, ProductFilterDto filter, Sorting sorting)
         {
-            var products = await _productRepository.GetAll().Include(x => x.Category).ToListAsync();
+            IQueryable<Product> query = _productRepository.GetAll().Include(x => x.Category);
 
-            return products.Select(ProductConverter.ToDto).ToList();
+            if (!string.IsNullOrWhiteSpace(filter.Name))
+            {
+                var name = filter.Name.Trim();
+                query = query.Where(x => x.Name.Contains(name));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.CategoryName))
+            {
+                var categoryName = filter.CategoryName.Trim();
+
+                query = query.Where(x => x.Category.Name.Contains(categoryName));
+            }
+
+            if (filter.MinPrice.HasValue)
+                query = query.Where(x => x.Price >= filter.MinPrice);
+
+            if (filter.MaxPrice.HasValue)
+                query = query.Where(x => x.Price <= filter.MaxPrice);
+
+
+            query = sorting.SortBy?.ToLower() switch
+            {
+                "price" => sorting.IsDescending
+                ? query.OrderByDescending(x => x.Price).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.Price).ThenBy(x => x.Id),
+                "name" => sorting.IsDescending
+                ? query.OrderByDescending(x => x.Name).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.Name).ThenBy(x => x.Id),
+                "createdat" => sorting.IsDescending
+                ? query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
+                : query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id),
+                _ => query.OrderBy(x => x.Name).ThenBy(x => x.Id)
+            };
+
+
+            var totalCount = await query.CountAsync();
+
+            var products = await query
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .ToListAsync();
+
+            return new PagedResponse<ProductResponseDto>
+            {
+                Items = products.Select(ProductConverter.ToDto).ToList(),
+                PageNumber = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                TotalCount = totalCount
+            };
         }
 
         public async Task<ProductResponseDto> GetByIdAsync(Guid id)

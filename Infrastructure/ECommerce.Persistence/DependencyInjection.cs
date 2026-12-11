@@ -51,7 +51,11 @@ namespace ECommerce.Persistence
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ICartRepository, CartRepository>();
             services.AddScoped<ICartItemRepository, CartItemRepository>();
-
+            services.AddScoped<IOrderRepository, OrderRepository>();
+            services.Configure<DataProtectionTokenProviderOptions>(options =>
+            {
+                options.TokenLifespan = TimeSpan.FromMinutes(15);
+            });
 
             services.Configure<ApiSettings>(configuration.GetSection("ApiSettings"));
 

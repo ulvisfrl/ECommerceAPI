@@ -1,4 +1,5 @@
-﻿using ECommerce.Application.Converters;
+﻿using ECommerce.Application.Common.Paginations;
+using ECommerce.Application.Converters;
 using ECommerce.Application.DTOs.Categories;
 using ECommerce.Application.Exceptions;
 using ECommerce.Application.Interfaces;
@@ -46,11 +47,30 @@ namespace ECommerce.Application.Services
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task<List<CategoryResponseDto>> GetAllAsync()
+        public async Task<PagedResponse<CategoryResponseDto>> GetAllAsync(Pagination pagination, CategoryFilterDto filter)
         {
-            var categories = await _categoryRepository.GetAll().ToListAsync();
+            var query = _categoryRepository.GetAll();
 
-            return categories.Select(CategoryConverter.ToDto).ToList();
+            if (!string.IsNullOrWhiteSpace(filter.Name))
+            {
+                query = query.Where(x => x.Name.ToLower().Contains(filter.Name.Trim().ToLower()));
+            }
+
+            var totalCount = await query.CountAsync();
+
+            var categories = await query
+                .OrderBy(x => x.Name)
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .ToListAsync();
+
+            return new PagedResponse<CategoryResponseDto>
+            {
+                Items = categories.Select(CategoryConverter.ToDto).ToList(),
+                PageNumber = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                TotalCount = totalCount
+            };
         }
 
         public async Task<CategoryResponseDto> GetByIdAsync(Guid id)

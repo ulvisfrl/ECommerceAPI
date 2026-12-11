@@ -1,9 +1,11 @@
 ﻿using ECommerce.Application.Common;
+using ECommerce.Application.Common.Paginations;
 using ECommerce.Application.DTOs.Users;
 using ECommerce.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace ECommerce.API.Controllers
 {
@@ -27,11 +29,80 @@ namespace ECommerce.API.Controllers
         }
 
         [Authorize(Roles = RoleConstants.Admin)]
-        [HttpPost("{id:guid}/roles/{role}")]
+        [HttpDelete("{id:guid}/roles/{role}")]
         public async Task<IActionResult> RemoveRole(Guid id, string role)
         {
             await _userService.RemoveRoleAsync(id,role);
             return NoContent();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] Pagination pagination)
+        {
+            var users = await _userService.GetAllUsersAsync(pagination);
+
+            return Ok(users);
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id)
+        {
+            var user = await _userService.GetUserByIdAsync(id);
+
+            return Ok(user);
+        }
+
+        [HttpGet("profile")]
+        public async Task<IActionResult> GetProfile()
+        {
+            if (!TryGetUserId(out var userId))
+                return Unauthorized();
+
+            var user = await _userService.GetProfileAsync(userId);
+
+            return Ok(user);
+        }
+
+        [HttpPatch("profile")]
+        public async Task<IActionResult> UpdateProfile(UpdateProfileDto dto)
+        {
+            if (!TryGetUserId(out var userId))
+                return Unauthorized();
+
+            var user = await _userService.UpdateProfileAsync(userId, dto);
+
+            return Ok(user);
+        }
+
+        [HttpPatch("{id:guid}/activate")]
+        public async Task<IActionResult> Activate(Guid id)
+        {
+            await _userService.ActivateUserAsync(id);
+
+            return NoContent();
+        }
+
+        [HttpPatch("{id:guid}/deactivate")]
+        public async Task<IActionResult> Deactivate(Guid id)
+        {
+            await _userService.DeactivateUserAsync(id);
+
+            return NoContent();
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            await _userService.DeleteUserAsync(id);
+
+            return NoContent();
+        }
+
+
+        private bool TryGetUserId(out Guid userId)
+        {
+            return Guid.TryParse(
+                User.FindFirstValue("sub"), out userId);
         }
     }
 }

@@ -9,7 +9,7 @@ namespace ECommerce.Application.Interfaces
         Task<int> SaveChangesAsync();
 
         Task BeginTransactionAsync();
-        Task CommotTransactionAsync();
+        Task CommitTransactionAsync();
         Task RollbackTransactionAsync();
     }
 }

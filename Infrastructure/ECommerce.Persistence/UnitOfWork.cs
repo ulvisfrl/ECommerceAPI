@@ -22,7 +22,7 @@ namespace ECommerce.Persistence
             _transaction = await _context.Database.BeginTransactionAsync();
         }
 
-        public async Task CommotTransactionAsync()
+        public async Task CommitTransactionAsync()
         {
             if (_transaction is null)
                 return;

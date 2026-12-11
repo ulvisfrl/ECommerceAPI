@@ -73,13 +73,10 @@ namespace ECommerce.Application.Services
 
             if (cartItem is not null)
             {
-                if (dto.Quantity > product.Stock - cartItem.Quantity)
-                    throw new BadRequestException(
-                        "Insufficient stock.");
+                var updated = await _cartItemRepository.IncreaseQuantityAsync(cartItem.Id, dto.Quantity);
 
-                cartItem.Quantity += dto.Quantity;
-
-                _cartItemRepository.Update(cartItem);
+                if (!updated)
+                    throw new BadRequestException("Unable to increase cart quantity.");
             }
             else
             {

@@ -1,4 +1,5 @@
 ﻿using ECommerce.Application.Common;
+using ECommerce.Application.Common.Paginations;
 using ECommerce.Application.DTOs.Categories;
 using ECommerce.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -20,9 +21,9 @@ namespace ECommerce.API.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] Pagination pagination, [FromQuery] CategoryFilterDto filter)
         {
-            var categories = await _categoryService.GetAllAsync();
+            var categories = await _categoryService.GetAllAsync(pagination, filter);
             return Ok(categories);
         }
 

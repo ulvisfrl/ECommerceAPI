@@ -48,7 +48,7 @@ namespace ECommerce.Persistence.Services
         public async Task ChangePasswordAsync(Guid id, ChangePasswordDto dto)
         {
             var user = await _userManager.FindByIdAsync(id.ToString());
-            if (user is null || user.IsDeleted)
+            if (user is null || user.IsDeleted || !user.IsActive)
                 throw new NotFoundException("User not found.");
 
             if (!user.IsActive)
@@ -69,7 +69,7 @@ namespace ECommerce.Persistence.Services
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
 
-            if (user is null || !user.IsActive)
+            if (user is null || !user.IsActive || user.IsDeleted)
             {
                 throw new UnauthorizedException("Invalid email or password.");
             }
@@ -113,7 +113,7 @@ namespace ECommerce.Persistence.Services
 
                 }
 
-                await _unitOfWork.CommotTransactionAsync();
+                await _unitOfWork.CommitTransactionAsync();
             }
             catch
             {
@@ -128,8 +128,8 @@ namespace ECommerce.Persistence.Services
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
 
-            if (user is null || !user.IsActive)
-                throw new UnauthorizedException("Invalid email or password.");
+            if (user is null || !user.IsActive || user.IsDeleted)
+                return;
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
             var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
@@ -164,10 +164,21 @@ namespace ECommerce.Persistence.Services
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
 
-            if (user is null || !user.IsActive)
+            if (user is null || !user.IsActive || user.IsDeleted)
                 throw new UnauthorizedException("invalid user.");
 
-            string decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(dto.Token));
+            string decodedToken;
+
+            try
+            {
+                decodedToken = Encoding.UTF8.GetString(
+                    WebEncoders.Base64UrlDecode(dto.Token));
+            }
+            catch (FormatException)
+            {
+                throw new BadRequestException(
+                    "Invalid password reset token.");
+            }
 
             var result = await _userManager.ResetPasswordAsync(user, decodedToken, dto.NewPassword);
 
@@ -178,5 +189,7 @@ namespace ECommerce.Persistence.Services
                 throw new BadRequestException(errors);
             }
         }
+
+       
     }
 }
