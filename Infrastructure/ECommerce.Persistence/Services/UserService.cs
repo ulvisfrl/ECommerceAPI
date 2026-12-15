@@ -1,6 +1,7 @@
 ﻿using ECommerce.Application.Common.Paginations;
 using ECommerce.Application.DTOs.Users;
 using ECommerce.Application.Exceptions;
+using ECommerce.Application.Interfaces.Repositories;
 using ECommerce.Application.Interfaces.Services;
 using ECommerce.Persistence.Converters;
 using ECommerce.Persistence.Identity;
@@ -16,11 +17,13 @@ namespace ECommerce.Persistence.Services
     {
         readonly UserManager<AppUser> _userManager;
         readonly RoleManager<IdentityRole<Guid>> _roleManager;
+        readonly IUserRepository _userRepository;
 
-        public UserService(UserManager<AppUser> userManager, RoleManager<IdentityRole<Guid>> roleManager)
+        public UserService(UserManager<AppUser> userManager, RoleManager<IdentityRole<Guid>> roleManager, IUserRepository userRepository)
         {
             _userManager = userManager;
             _roleManager = roleManager;
+            _userRepository = userRepository;
         }
 
         public async Task AssignRoleAsync(Guid id, string role)
@@ -103,15 +106,18 @@ namespace ECommerce.Persistence.Services
                 .Skip((pagination.PageNumber - 1) * pagination.PageSize)
                 .Take(pagination.PageSize)
                 .ToListAsync();
-                
-            var result = new List<UserResponseDto>();
 
-            foreach (var user in users)
+            var userIds = users.Select(x => x.Id).ToList();
+
+            var rolesDictionary = await _userRepository.GetUserRolesAsync(userIds);
+
+            var result = users.Select(user =>
             {
-                var roles = await _userManager.GetRolesAsync(user);
+                rolesDictionary.TryGetValue(user.Id, out var roles);
 
-                result.Add(UserConverter.ToDto(user, roles));
-            }
+                return UserConverter.ToDto(user, roles!);
+            }).ToList();
+
 
             return new PagedResponse<UserResponseDto>
             {
