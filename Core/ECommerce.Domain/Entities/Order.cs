@@ -12,6 +12,8 @@ namespace ECommerce.Domain.Entities
         public decimal TotalPrice { get; set; }
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
         public string Address { get; set; }
+
+        public Payment Payment { get; set; }
         public ICollection<OrderItem> OrderItems { get; set; }
     }
 }
