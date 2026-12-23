@@ -1,16 +1,30 @@
 ﻿using ECommerce.Application.DTOs.Carts;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace ECommerce.Application.Interfaces.Services
+namespace ECommerce.Application.Interfaces.Services;
+
+public interface ICartService
 {
-    public interface ICartService
-    {
-        Task<CartResponseDto> GetCartAsync(Guid userId);
-        Task AddItemAsync(Guid userId, AddCartItemDto dto);
-        Task UpdateItemAsync(Guid userId, Guid itemId, UpdateCartItemDto dto);
-        Task RemoveItemAsync(Guid userId, Guid itemId);
-        Task ClearCartAsync(Guid userId);
-    }
+    Task<CartResponseDto> GetCartAsync(
+        Guid? userId,
+        Guid? guestToken);
+
+    Task AddItemAsync(
+        Guid? userId,
+        Guid? guestToken,
+        AddCartItemDto dto);
+
+    Task UpdateItemAsync(
+        Guid? userId,
+        Guid? guestToken,
+        Guid itemId,
+        UpdateCartItemDto dto);
+
+    Task RemoveItemAsync(
+        Guid? userId,
+        Guid? guestToken,
+        Guid itemId);
+
+    Task ClearCartAsync(
+        Guid? userId,
+        Guid? guestToken);
 }

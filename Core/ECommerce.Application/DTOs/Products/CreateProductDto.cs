@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ECommerce.Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -6,10 +7,22 @@ namespace ECommerce.Application.DTOs.Products
 {
     public class CreateProductDto
     {
-        public string Name { get; set; } = null!;
-        public string Description { get; set; } = null!;
+        public string Name { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
         public decimal Price { get; set; }
+
+        public string? ImageUrl { get; set; }
+
         public int Stock { get; set; }
+
+        public ProductType ProductType { get; set; }
+
+        public string? Platform { get; set; }
+
+        public int? SubscriptionDurationMonths { get; set; }
+
         public Guid CategoryId { get; set; }
     }
 }

@@ -1,32 +1,35 @@
 ﻿using ECommerce.Application.DTOs.Carts;
 using ECommerce.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace ECommerce.Application.Converters
+namespace ECommerce.Application.Converters;
+
+public static class CartConverter
 {
-    public static class CartConverter
+    public static Cart ToEntity(Guid? userId, Guid? guestToken)
     {
-        public static Cart ToEntity(Guid userId)
+        return new Cart
         {
-            return new Cart
-            {
-                UserId = userId,
-            };
-        }
+            UserId = userId,
+            GuestToken = guestToken
+        };
+    }
 
-        public static CartResponseDto ToDto(Cart entity)
+    public static CartResponseDto ToDto(Cart entity)
+    {
+        return new CartResponseDto
         {
-            return new CartResponseDto
-            {
-                Id = entity.Id,
-                UserId = entity.UserId,
-                Items = entity.CartItems.Select(CartItemConverter.ToDto).ToList(),
-                TotalQuantity = entity.CartItems.Sum(x => x.Quantity),
-                TotalPrice = entity.CartItems.Sum(x => x.Product.Price * x.Quantity),
-            };
-        }
+            Id = entity.Id,
+            UserId = entity.UserId,
 
+            Items = entity.CartItems
+                .Select(CartItemConverter.ToDto)
+                .ToList(),
+
+            TotalQuantity = entity.CartItems.Sum(x => x.Quantity),
+
+            TotalPrice = entity.CartItems.Sum(
+                x => x.Product.Price * x.Quantity
+            )
+        };
     }
 }

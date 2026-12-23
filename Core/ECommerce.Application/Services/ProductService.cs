@@ -8,147 +8,180 @@ using ECommerce.Application.Interfaces.Repositories;
 using ECommerce.Application.Interfaces.Services;
 using ECommerce.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace ECommerce.Application.Services
+namespace ECommerce.Application.Services;
+
+public class ProductService : IProductService
 {
-    public class ProductService : IProductService
+    private readonly IProductRepository _productRepository;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly IUnitOfWork _unitOfWork;
+
+    public ProductService(
+        IProductRepository productRepository,
+        ICategoryRepository categoryRepository,
+        IUnitOfWork unitOfWork)
     {
-        readonly IProductRepository _productRepository;
-        readonly ICategoryRepository _categoryRepository;
-        readonly IUnitOfWork _unitOfWork;
+        _productRepository = productRepository;
+        _categoryRepository = categoryRepository;
+        _unitOfWork = unitOfWork;
+    }
 
-        public ProductService(IProductRepository productRepository, ICategoryRepository categoryRepository, IUnitOfWork unitOfWork)
+    public async Task<ProductResponseDto> CreateAsync(CreateProductDto dto)
+    {
+        var category = await GetCategoryOrThrowAsync(dto.CategoryId);
+
+        var product = ProductConverter.ToEntity(dto);
+
+        await _productRepository.AddAsync(product);
+        await _unitOfWork.SaveChangesAsync();
+
+        product.Category = category;
+
+        return ProductConverter.ToDto(product);
+    }
+
+    public async Task<ProductResponseDto> GetByIdAsync(Guid id)
+    {
+        var product = await GetProductOrThrowAsync(id);
+
+        if (!product.IsAvailable)
+            throw new NotFoundException("Product not found.");
+
+        return ProductConverter.ToDto(product);
+    }
+
+    public async Task<PagedResponse<ProductResponseDto>> GetAllAsync(
+        Pagination pagination,
+        ProductFilterDto filter,
+        Sorting sorting)
+    {
+        IQueryable<Product> query = _productRepository
+            .GetAll()
+            .Include(x => x.Category)
+            .Where(x => x.IsAvailable);
+
+        if (!string.IsNullOrWhiteSpace(filter.Name))
         {
-            _productRepository = productRepository;
-            _categoryRepository = categoryRepository;
-            _unitOfWork = unitOfWork;
+            var name = filter.Name.Trim();
+
+            query = query.Where(x => x.Name.Contains(name));
         }
 
-        public async Task<ProductResponseDto> CreateAsync(CreateProductDto dto)
+        if (!string.IsNullOrWhiteSpace(filter.CategoryName))
         {
-            var category = await GetCategoryOrThrowAsync(dto.CategoryId);
+            var categoryName = filter.CategoryName.Trim();
 
-            var product = ProductConverter.ToEntity(dto);
-
-            await _productRepository.AddAsync(product);
-            await _unitOfWork.SaveChangesAsync();
-
-            product.Category = category;
-
-            return ProductConverter.ToDto(product);
+            query = query.Where(x =>
+                x.Category.Name.Contains(categoryName));
         }
 
-        public async Task DeleteAsync(Guid id)
-        {
-            var product = await GetProductOrThrowAsync(id, true);
-            _productRepository.Delete(product);
+        if (filter.MinPrice.HasValue)
+            query = query.Where(x => x.Price >= filter.MinPrice.Value);
 
-            await _unitOfWork.SaveChangesAsync();
+        if (filter.MaxPrice.HasValue)
+            query = query.Where(x => x.Price <= filter.MaxPrice.Value);
+
+        if (filter.ProductType.HasValue)
+        {
+            query = query.Where(x =>
+                x.ProductType == filter.ProductType.Value);
         }
 
-        public async Task<PagedResponse<ProductResponseDto>> GetAllAsync(Pagination pagination, ProductFilterDto filter, Sorting sorting)
+        if (!string.IsNullOrWhiteSpace(filter.Platform))
         {
-            IQueryable<Product> query = _productRepository.GetAll().Include(x => x.Category);
+            var platform = filter.Platform.Trim();
 
-            if (!string.IsNullOrWhiteSpace(filter.Name))
-            {
-                var name = filter.Name.Trim();
-                query = query.Where(x => x.Name.Contains(name));
-            }
+            query = query.Where(x =>
+                x.Platform != null &&
+                x.Platform.Contains(platform));
+        }
 
-            if (!string.IsNullOrWhiteSpace(filter.CategoryName))
-            {
-                var categoryName = filter.CategoryName.Trim();
-
-                query = query.Where(x => x.Category.Name.Contains(categoryName));
-            }
-
-            if (filter.MinPrice.HasValue)
-                query = query.Where(x => x.Price >= filter.MinPrice);
-
-            if (filter.MaxPrice.HasValue)
-                query = query.Where(x => x.Price <= filter.MaxPrice);
-
-
-            query = sorting.SortBy?.ToLower() switch
-            {
-                "price" => sorting.IsDescending
+        query = sorting.SortBy?.ToLower() switch
+        {
+            "price" => sorting.IsDescending
                 ? query.OrderByDescending(x => x.Price).ThenBy(x => x.Id)
                 : query.OrderBy(x => x.Price).ThenBy(x => x.Id),
-                "name" => sorting.IsDescending
+
+            "name" => sorting.IsDescending
                 ? query.OrderByDescending(x => x.Name).ThenBy(x => x.Id)
                 : query.OrderBy(x => x.Name).ThenBy(x => x.Id),
-                "createdat" => sorting.IsDescending
+
+            "createdat" => sorting.IsDescending
                 ? query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
                 : query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id),
-                _ => query.OrderBy(x => x.Name).ThenBy(x => x.Id)
-            };
 
+            _ => query.OrderBy(x => x.Name).ThenBy(x => x.Id)
+        };
 
-            var totalCount = await query.CountAsync();
+        var totalCount = await query.CountAsync();
 
-            var products = await query
-                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
-                .Take(pagination.PageSize)
-                .ToListAsync();
+        var products = await query
+            .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
+            .ToListAsync();
 
-            return new PagedResponse<ProductResponseDto>
-            {
-                Items = products.Select(ProductConverter.ToDto).ToList(),
-                PageNumber = pagination.PageNumber,
-                PageSize = pagination.PageSize,
-                TotalCount = totalCount
-            };
-        }
-
-        public async Task<ProductResponseDto> GetByIdAsync(Guid id)
+        return new PagedResponse<ProductResponseDto>
         {
-            var product = await GetProductOrThrowAsync(id);
+            Items = products.Select(ProductConverter.ToDto).ToList(),
+            PageNumber = pagination.PageNumber,
+            PageSize = pagination.PageSize,
+            TotalCount = totalCount
+        };
+    }
 
-            return ProductConverter.ToDto(product);
-        }
+    public async Task<ProductResponseDto> UpdateAsync(
+        Guid id,
+        UpdateProductDto dto)
+    {
+        var product = await GetProductOrThrowAsync(id, true);
 
-        public async Task<ProductResponseDto> UpdateAsync(Guid id, UpdateProductDto dto)
-        {
-            var product = await GetProductOrThrowAsync(id, true);
-            var category = await GetCategoryOrThrowAsync(dto.CategoryId);
+        var category = await GetCategoryOrThrowAsync(dto.CategoryId);
 
-            ProductConverter.Update(product, dto);
-            _productRepository.Update(product);
-            await _unitOfWork.SaveChangesAsync();
+        ProductConverter.Update(product, dto);
 
-            product.Category = category;
+        _productRepository.Update(product);
 
-            return ProductConverter.ToDto(product);
-        }
+        await _unitOfWork.SaveChangesAsync();
 
+        product.Category = category;
 
-        private async Task<Product> GetProductOrThrowAsync(Guid id, bool tracking = false)
-        {
-            var product = await _productRepository
-                .GetAll(tracking)
-                .Include(x => x.Category)
-                .FirstOrDefaultAsync(x => x.Id == id);
+        return ProductConverter.ToDto(product);
+    }
 
-            if (product is null)
-                throw new NotFoundException("Product not found.");
+    public async Task DeleteAsync(Guid id)
+    {
+        var product = await GetProductOrThrowAsync(id, true);
 
-            return product;
-        }
+        _productRepository.Delete(product);
 
-        private async Task<Category> GetCategoryOrThrowAsync(Guid id, bool tracking = false)
-        {
-            var category = await _categoryRepository
-                .GetAll(tracking)
-                .FirstOrDefaultAsync(x => x.Id == id);
+        await _unitOfWork.SaveChangesAsync();
+    }
 
-            if (category is null)
-                throw new NotFoundException("Category not found");
+    private async Task<Product> GetProductOrThrowAsync(
+        Guid id,
+        bool tracking = false)
+    {
+        var product = await _productRepository
+            .GetAll(tracking)
+            .Include(x => x.Category)
+            .FirstOrDefaultAsync(x => x.Id == id);
 
-            return category;
-        }
+        if (product is null)
+            throw new NotFoundException("Product not found.");
+
+        return product;
+    }
+
+    private async Task<Category> GetCategoryOrThrowAsync(Guid id)
+    {
+        var category = await _categoryRepository
+            .GetAll()
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (category is null)
+            throw new NotFoundException("Category not found.");
+
+        return category;
     }
 }

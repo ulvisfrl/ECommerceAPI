@@ -1,87 +1,99 @@
-﻿using ECommerce.Application.Common;
-using ECommerce.Application.DTOs.Carts;
+﻿using ECommerce.Application.DTOs.Carts;
 using ECommerce.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace ECommerce.API.Controllers
+namespace ECommerce.API.Controllers;
+
+[AllowAnonymous]
+[Route("api/[controller]")]
+[ApiController]
+public class CartController : ControllerBase
 {
-    [Authorize(Roles = RoleConstants.User)]
-    [Route("api/[controller]")]
-    [ApiController]
-    public class CartController : ControllerBase
+    private readonly ICartService _cartService;
+    private readonly IGuestTokenService _guestTokenService;
+
+    public CartController(
+        ICartService cartService,
+        IGuestTokenService guestTokenService)
     {
-        private readonly ICartService _cartService;
+        _cartService = cartService;
+        _guestTokenService = guestTokenService;
+    }
 
-        public CartController(ICartService cartService)
+    [HttpGet]
+    public async Task<IActionResult> GetCart()
+    {
+        var (userId, guestToken) = GetCartOwner();
+
+        var result = await _cartService.GetCartAsync(
+            userId, guestToken);
+
+        return Ok(result);
+    }
+
+    [HttpPost("items")]
+    public async Task<IActionResult> AddItem(
+        AddCartItemDto dto)
+    {
+        var (userId, guestToken) = GetCartOwner();
+
+        await _cartService.AddItemAsync(
+            userId, guestToken, dto);
+
+        return NoContent();
+    }
+
+    [HttpPut("items/{id:guid}")]
+    public async Task<IActionResult> UpdateItem(
+        Guid id,
+        UpdateCartItemDto dto)
+    {
+        var (userId, guestToken) = GetCartOwner();
+
+        await _cartService.UpdateItemAsync(
+            userId, guestToken, id, dto);
+
+        return NoContent();
+    }
+
+    [HttpDelete("items/{id:guid}")]
+    public async Task<IActionResult> RemoveItem(Guid id)
+    {
+        var (userId, guestToken) = GetCartOwner();
+
+        await _cartService.RemoveItemAsync(
+            userId, guestToken, id);
+
+        return NoContent();
+    }
+
+    [HttpDelete]
+    public async Task<IActionResult> ClearCart()
+    {
+        var (userId, guestToken) = GetCartOwner();
+
+        await _cartService.ClearCartAsync(
+            userId, guestToken);
+
+        return NoContent();
+    }
+
+    private (Guid? UserId, Guid? GuestToken) GetCartOwner()
+    {
+        if (User.Identity?.IsAuthenticated == true)
         {
-            _cartService = cartService;
+            var userIdValue = User.FindFirstValue("sub");
+
+            if (!Guid.TryParse(userIdValue, out var userId))
+                throw new UnauthorizedAccessException();
+
+            return (userId, null);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetCart()
-        {
-            if (!TryGetUserId(out var userId))
-                return Unauthorized();
+        var guestToken = _guestTokenService.GetOrCreateToken();
 
-            var result = await _cartService
-                .GetCartAsync(userId);
-
-            return Ok(result);
-        }
-
-        [HttpPost("items")]
-        public async Task<IActionResult> AddItem(
-            AddCartItemDto dto)
-        {
-            if (!TryGetUserId(out var userId))
-                return Unauthorized();
-
-            await _cartService.AddItemAsync(userId, dto);
-
-            return NoContent();
-        }
-
-        [HttpPut("items/{id:guid}")]
-        public async Task<IActionResult> UpdateItem(
-            Guid id, UpdateCartItemDto dto)
-        {
-            if (!TryGetUserId(out var userId))
-                return Unauthorized();
-
-            await _cartService.UpdateItemAsync(
-                userId, id, dto);
-
-            return NoContent();
-        }
-
-        [HttpDelete("items/{id:guid}")]
-        public async Task<IActionResult> RemoveItem(Guid id)
-        {
-            if (!TryGetUserId(out var userId))
-                return Unauthorized();
-
-            await _cartService.RemoveItemAsync(userId, id);
-
-            return NoContent();
-        }
-
-        [HttpDelete]
-        public async Task<IActionResult> ClearCart()
-        {
-            if (!TryGetUserId(out var userId))
-                return Unauthorized();
-
-            await _cartService.ClearCartAsync(userId);
-
-            return NoContent();
-        }
-
-        private bool TryGetUserId(out Guid userId)
-        {
-            return Guid.TryParse(
-                User.FindFirstValue("sub"), out userId);
-        }
+        return (null, guestToken);
     }
 }
