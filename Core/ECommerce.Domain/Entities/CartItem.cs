@@ -1,4 +1,5 @@
-﻿using ECommerce.Domain.Common;
+﻿
+using ECommerce.Domain.Common;
 
 namespace ECommerce.Domain.Entities;
 
@@ -9,6 +10,9 @@ public class CartItem : BaseEntity
 
     public Guid ProductId { get; set; }
     public Product Product { get; set; } = null!;
+
+    public Guid? SubscriptionPlanId { get; set; }
+    public SubscriptionPlan? SubscriptionPlan { get; set; }
 
     public int Quantity { get; set; }
 }

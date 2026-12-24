@@ -5,6 +5,7 @@ using ECommerce.Application.Interfaces;
 using ECommerce.Application.Interfaces.Repositories;
 using ECommerce.Application.Interfaces.Services;
 using ECommerce.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Application.Services;
 
@@ -47,6 +48,7 @@ public class CartService : ICartService
         return CartConverter.ToDto(cart);
     }
 
+
     public async Task AddItemAsync(
         Guid? userId,
         Guid? guestToken,
@@ -63,25 +65,48 @@ public class CartService : ICartService
         if (dto.Quantity > product.Stock)
             throw new BadRequestException("Insufficient stock.");
 
+        decimal unitPrice;
+
+        if (dto.SubscriptionPlanId.HasValue)
+        {
+            var plan = product.SubscriptionPlans.FirstOrDefault(x =>
+                x.Id == dto.SubscriptionPlanId.Value);
+
+            if (plan is null)
+                throw new BadRequestException(
+                    "Subscription plan does not belong to this product.");
+
+            unitPrice = plan.DiscountPrice ?? plan.Price;
+        }
+        else
+        {
+            if (product.SubscriptionPlans.Any())
+                throw new BadRequestException(
+                    "Subscription plan is required.");
+
+            unitPrice = product.DiscountPrice ?? product.Price;
+        }
+
         var cart = await _cartRepository
             .GetByOwnerAsync(userId, guestToken, true);
 
         if (cart is null)
         {
             cart = CartConverter.ToEntity(userId, guestToken);
-
             await _cartRepository.AddAsync(cart);
         }
 
         var cartItem = await _cartItemRepository
-            .GetByCartAndProductIdAsync(
+            .GetByCartAndProductAndPlanAsync(
                 cart.Id,
                 dto.ProductId,
+                dto.SubscriptionPlanId,
                 true);
 
         if (cartItem is not null)
         {
-            long newQuantity = (long)cartItem.Quantity + dto.Quantity;
+            long newQuantity =
+                (long)cartItem.Quantity + dto.Quantity;
 
             if (newQuantity > product.Stock)
                 throw new BadRequestException("Insufficient stock.");
@@ -102,6 +127,7 @@ public class CartService : ICartService
 
         await _unitOfWork.SaveChangesAsync();
     }
+
 
     public async Task UpdateItemAsync(
         Guid? userId,
@@ -207,15 +233,18 @@ public class CartService : ICartService
         return cartItem;
     }
 
-    private async Task<Product> GetProductOrThrowAsync(
-        Guid productId)
+    private async Task<Product> GetProductOrThrowAsync(Guid productId)
     {
         var product = await _productRepository
-            .GetByIdAsync(productId);
+            .GetAll()
+            .Include(x => x.SubscriptionPlans)
+            .FirstOrDefaultAsync(x =>
+                x.Id == productId && x.IsAvailable);
 
-        if (product is null || !product.IsAvailable)
+        if (product is null)
             throw new NotFoundException("Product not found.");
 
         return product;
     }
+
 }

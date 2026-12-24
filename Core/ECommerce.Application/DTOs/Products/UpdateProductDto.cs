@@ -13,15 +13,14 @@ namespace ECommerce.Application.DTOs.Products
 
         public decimal Price { get; set; }
 
+        public decimal? DiscountPrice { get; set; }
+
         public string? ImageUrl { get; set; }
         public int Stock { get; set; }
 
         public ProductType ProductType { get; set; }
 
         public string? Platform { get; set; }
-
-
-        public int? SubscriptionDurationMonths { get; set; }
 
         public Guid CategoryId { get; set; }
 

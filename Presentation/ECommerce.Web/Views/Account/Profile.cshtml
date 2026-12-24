@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Profil — OyunBazar";
+    ViewData["Page"] = "profile";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/account.css" asp-append-version="true">
+}
+
+<section class="page-head"><div class="container"><div class="breadcrumbs"><a asp-controller="Home" asp-action="Index">Ana səhifə</a><span>/</span><span>Profil</span></div><h1>Profilim</h1></div></section>
+<section class="section">
+    <div class="container">
+        <div class="empty" id="guest" hidden><h2>Daxil olmamısınız</h2><p>Profilə baxmaq üçün hesabınıza daxil olun.</p><br><a class="btn btn-primary" asp-controller="Account" asp-action="Login">Daxil ol</a></div>
+        <div class="profile" id="profile" hidden>
+            <aside class="panel user-card">
+                <div class="avatar" id="avatar"></div>
+                <div><h2 id="userName"></h2><p class="muted small" id="userEmail"></p></div>
+                <form class="form" id="profileForm">
+                    <div class="field"><label for="name">Ad və soyad</label><input class="input" id="name" required minlength="2"></div>
+                    <div class="field"><label for="phone">Telefon</label><input class="input" id="phone" type="tel" required></div>
+                    <button class="btn btn-primary" type="submit">Yadda saxla</button>
+                </form>
+                <button class="btn btn-ghost" id="logout">Hesabdan çıx</button>
+            </aside>
+            <div class="panel">
+                <h2>Sifariş tarixçəsi</h2><div id="orders"></div>
+                <p class="empty" id="noOrders" hidden>Hələ sifarişiniz yoxdur.<br><a class="text-link" asp-controller="Games" asp-action="Index">Kataloqa keçin →</a></p>
+                <template id="orderTemplate">
+                    <article class="order">
+                        <div class="order-head">
+                            <div><strong data-number></strong> <span class="muted small" data-date></span></div>
+                            <span class="order-state">Təsdiq gözləyir</span>
+                        </div>
+                        <ul></ul>
+                        <div class="order-total"><span>Cəmi</span><strong data-total></strong></div>
+                    </article>
+                </template>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/pages/account.js" asp-append-version="true"></script>
+}

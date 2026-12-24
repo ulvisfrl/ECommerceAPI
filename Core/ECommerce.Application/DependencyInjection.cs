@@ -22,6 +22,7 @@ namespace ECommerce.Application
             services.AddScoped<ICartService, CartService>();
             services.AddScoped<IOrderService, OrderService>();
             services.AddScoped<IPaymentService, PaymentService>();
+            services.AddScoped<ICheckoutService, CheckoutService>();
 
             return services;
         }

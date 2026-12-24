@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Daxil ol — OyunBazar";
+    ViewData["Page"] = "login";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/account.css" asp-append-version="true">
+}
+
+<section class="section">
+    <div class="container">
+        <div class="auth">
+            <div class="auth-side"><h2>Yenidən xoş gəldiniz</h2><p>Sifariş tarixçənizə baxın və alış-verişə davam edin.</p></div>
+            <div class="auth-form">
+                <h1>Daxil ol</h1>
+                <form class="form" id="loginForm" novalidate>
+                    <div class="field"><label for="email">E-poçt</label><input class="input" id="email" type="email" autocomplete="email" required></div>
+                    <div class="field"><label for="password">Şifrə</label><input class="input" id="password" type="password" autocomplete="current-password" required minlength="8"></div>
+                    <p class="form-error" id="error" role="alert"></p>
+                    <button class="btn btn-primary full" type="submit">Daxil ol</button>
+                </form>
+                <p class="small muted">Hesabınız yoxdur? <a class="text-link" asp-controller="Account" asp-action="Register">Qeydiyyatdan keçin</a></p>
+                <p class="demo-note">Demo rejimi: şifrə yoxlanılmır və saxlanılmır. Real giriş Web API qoşulanda işləyəcək.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/pages/account.js" asp-append-version="true"></script>
+}

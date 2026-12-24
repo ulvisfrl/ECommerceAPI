@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Qeydiyyat — OyunBazar";
+    ViewData["Page"] = "register";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/account.css" asp-append-version="true">
+}
+
+<section class="section">
+    <div class="container">
+        <div class="auth">
+            <div class="auth-side"><h2>OyunBazar-a qoşulun</h2><p>Hesab yaradın, sifarişlərinizi bir yerdə izləyin.</p></div>
+            <div class="auth-form">
+                <h1>Qeydiyyat</h1>
+                <form class="form" id="registerForm" novalidate>
+                    <div class="field"><label for="name">Ad və soyad</label><input class="input" id="name" autocomplete="name" required></div>
+                    <div class="field"><label for="email">E-poçt</label><input class="input" id="email" type="email" autocomplete="email" required></div>
+                    <div class="field"><label for="phone">Telefon</label><input class="input" id="phone" type="tel" autocomplete="tel" placeholder="+994 50 000 00 00" required></div>
+                    <div class="field"><label for="password">Şifrə (ən azı 8 simvol)</label><input class="input" id="password" type="password" autocomplete="new-password" required minlength="8"></div>
+                    <div class="field"><label for="password2">Şifrəni təkrarlayın</label><input class="input" id="password2" type="password" autocomplete="new-password" required></div>
+                    <p class="form-error" id="error" role="alert"></p>
+                    <button class="btn btn-primary full" type="submit">Hesab yarat</button>
+                </form>
+                <p class="small muted">Artıq hesabınız var? <a class="text-link" asp-controller="Account" asp-action="Login">Daxil olun</a></p>
+                <p class="demo-note">Demo rejimi: məlumat yalnız bu brauzerdə qalır, şifrə saxlanılmır.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/pages/account.js" asp-append-version="true"></script>
+}

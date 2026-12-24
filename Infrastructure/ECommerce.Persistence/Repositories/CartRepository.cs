@@ -23,13 +23,15 @@ public class CartRepository : Repository<Cart>, ICartRepository
     }
 
     public async Task<Cart?> GetCartWithItemsByOwnerAsync(
-        Guid? userId,
-        Guid? guestToken,
-        bool tracking = false)
+    Guid? userId,
+    Guid? guestToken,
+    bool tracking = false)
     {
         return await GetAll(tracking)
             .Include(x => x.CartItems)
-            .ThenInclude(x => x.Product)
+                .ThenInclude(x => x.Product)
+            .Include(x => x.CartItems)
+                .ThenInclude(x => x.SubscriptionPlan)
             .FirstOrDefaultAsync(x =>
                 (userId.HasValue && x.UserId == userId) ||
                 (guestToken.HasValue && x.GuestToken == guestToken));

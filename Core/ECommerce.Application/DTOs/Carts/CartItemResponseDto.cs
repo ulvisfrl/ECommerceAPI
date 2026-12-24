@@ -1,4 +1,5 @@
-﻿namespace ECommerce.Application.DTOs.Carts;
+﻿
+namespace ECommerce.Application.DTOs.Carts;
 
 public class CartItemResponseDto
 {
@@ -6,7 +7,13 @@ public class CartItemResponseDto
 
     public Guid ProductId { get; set; }
 
+    public Guid? SubscriptionPlanId { get; set; }
+
     public string ProductName { get; set; } = string.Empty;
+
+    public string? SubscriptionPlanName { get; set; }
+
+    public int? DurationMonths { get; set; }
 
     public decimal UnitPrice { get; set; }
 

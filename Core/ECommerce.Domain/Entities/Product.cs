@@ -1,27 +1,34 @@
 ﻿using ECommerce.Domain.Common;
+using ECommerce.Domain.Entities;
 using ECommerce.Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace ECommerce.Domain.Entities
+public class Product : BaseEntity
 {
-    public class Product : BaseEntity
-    {
-        public string Name { get; set; } = null!;
-        public string Description { get; set; } = null!;
-        public decimal Price { get; set; }
-        public int Stock { get; set; }
-        public string ImageUrl { get; set; }
-        public ProductType ProductType { get; set; }
-        public string Platform { get; set; }
-        public int? SubscriptionDurationMonths { get; set; }
-        public bool IsAvailable { get; set; } = true;
-        public Guid CategoryId { get; set; }
-        public Category Category { get; set; }
+    public string Name { get; set; } = string.Empty;
 
-        public ICollection<CartItem> CartItems { get; set; }
-        public ICollection<OrderItem> OrderItems { get; set; }
+    public string Description { get; set; } = string.Empty;
 
-    }
+    public decimal Price { get; set; }
+    public decimal? DiscountPrice { get; set; }
+
+    public string? ImageUrl { get; set; }
+
+    public int Stock { get; set; }
+
+    public ProductType ProductType { get; set; }
+
+    public string? Platform { get; set; }
+
+    public bool IsAvailable { get; set; }
+
+    public Guid CategoryId { get; set; }
+
+    public Category Category { get; set; } = null!;
+
+    public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
+
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+
+    public ICollection<SubscriptionPlan> SubscriptionPlans { get; set; }
+        = new List<SubscriptionPlan>();
 }

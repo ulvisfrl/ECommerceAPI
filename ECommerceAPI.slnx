@@ -9,5 +9,6 @@
   </Folder>
   <Folder Name="/Presentation/">
     <Project Path="Presentation/ECommerce.API/ECommerce.API.csproj" />
+    <Project Path="Presentation/ECommerce.Web/ECommerce.Web.csproj" Id="3bb5fdd1-10f5-4779-9452-2531a05b9b9c" />
   </Folder>
 </Solution>

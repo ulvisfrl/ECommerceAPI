@@ -41,7 +41,7 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
-    [Authorize(Roles = RoleConstants.Admin)]
+    //[Authorize(Roles = RoleConstants.Admin)]
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] CreateProductDto dto)
@@ -54,7 +54,7 @@ public class ProductsController : ControllerBase
             product);
     }
 
-    [Authorize(Roles = RoleConstants.Admin)]
+    //[Authorize(Roles = RoleConstants.Admin)]
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(
         Guid id,
@@ -65,7 +65,7 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
-    [Authorize(Roles = RoleConstants.Admin)]
+    //[Authorize(Roles = RoleConstants.Admin)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {

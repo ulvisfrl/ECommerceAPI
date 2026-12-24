@@ -1,0 +1,57 @@
+.hero { padding: 56px 0; border-bottom: 1px solid var(--line); background: radial-gradient(900px 400px at 85% 0%, var(--accent-soft), transparent 70%), var(--surface); }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+.hero-grid > * { min-width: 0; }
+.hero h1 { margin-bottom: 16px; }
+.eyebrow { display: inline-block; background: var(--accent-soft); color: var(--accent-dark); font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; margin-bottom: 18px; }
+.lead { color: var(--muted); font-size: 18px; max-width: 520px; margin-bottom: 28px; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-art { position: relative; }
+.hero-art > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.hero-float {
+  position: absolute; left: -18px; bottom: -18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 16px; box-shadow: var(--shadow); display: grid; animation: float 4s ease-in-out infinite;
+}
+.hero-float span { font-size: 13px; color: var(--muted); }
+@keyframes float { 50% { transform: translateY(-8px); } }
+
+.hero-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 52px; }
+.hero-points li { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; background: var(--bg); display: flex; flex-direction: column; gap: 2px; }
+.hero-points span { color: var(--muted); font-size: 14px; }
+
+.featured-grid { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: 1fr 1fr; gap: 20px; }
+.feature { position: relative; border-radius: var(--radius-lg); overflow: hidden; min-height: 190px; color: #fff; display: flex; align-items: flex-end; }
+.feature:first-child { grid-row: span 2; min-height: 400px; }
+.feature img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .45s; }
+.feature:hover img { transform: scale(1.05); }
+.feature-info { position: relative; width: 100%; padding: 60px 22px 20px; background: linear-gradient(transparent, rgba(0,0,0,.82)); }
+.feature-info h3 { font-size: 22px; }
+.feature-info p { font-size: 14px; opacity: .9; }
+
+.promo {
+  display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; margin-bottom: 28px; color: #fff;
+  border-radius: var(--radius-lg); padding: 36px 40px;
+  background: linear-gradient(90deg, rgba(14,52,43,.95), rgba(31,111,92,.55)), url("../../images/banners/offers.svg") center / cover;
+}
+.promo h2 { font-size: 30px; margin-bottom: 6px; }
+.promo .btn-ghost { border: 0; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.steps li { display: flex; gap: 14px; }
+.steps li > span { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.steps h3 { margin-bottom: 4px; }
+.steps p { color: var(--muted); font-size: 15px; }
+
+@media (max-width: 860px) {
+  .hero { padding: 40px 0; }
+  .hero-grid, .hero-points, .steps { grid-template-columns: 1fr; }
+  .hero-grid { gap: 36px; }
+  .hero-float { left: 10px; bottom: -14px; }
+  .featured-grid { grid-template-columns: 1fr; grid-template-rows: none; }
+  .feature:first-child { grid-row: auto; min-height: 260px; }
+  .promo { grid-template-columns: 1fr; padding: 28px 22px; justify-items: start; }
+}
+
+/* Planşetdə 4 kart 2×2 düzülür */
+@media (min-width: 521px) and (max-width: 1040px) {
+  .games-grid, .subs-grid { grid-template-columns: repeat(2, 1fr); }
+}

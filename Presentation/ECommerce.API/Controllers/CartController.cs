@@ -1,4 +1,5 @@
 ﻿using ECommerce.Application.DTOs.Carts;
+using ECommerce.Application.Exceptions;
 using ECommerce.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -87,7 +88,7 @@ public class CartController : ControllerBase
             var userIdValue = User.FindFirstValue("sub");
 
             if (!Guid.TryParse(userIdValue, out var userId))
-                throw new UnauthorizedAccessException();
+                throw new UnauthorizedException("Invalid user authentication.");
 
             return (userId, null);
         }

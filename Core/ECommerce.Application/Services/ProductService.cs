@@ -56,10 +56,10 @@ public class ProductService : IProductService
         ProductFilterDto filter,
         Sorting sorting)
     {
-        IQueryable<Product> query = _productRepository
-            .GetAll()
-            .Include(x => x.Category)
-            .Where(x => x.IsAvailable);
+        IQueryable<Product> query = _productRepository.GetAll()
+             .Include(x => x.Category)
+             .Include(x => x.SubscriptionPlans)
+             .Where(x => x.IsAvailable);
 
         if (!string.IsNullOrWhiteSpace(filter.Name))
         {
@@ -162,10 +162,10 @@ public class ProductService : IProductService
         Guid id,
         bool tracking = false)
     {
-        var product = await _productRepository
-            .GetAll(tracking)
-            .Include(x => x.Category)
-            .FirstOrDefaultAsync(x => x.Id == id);
+        var product = await _productRepository.GetAll(tracking)
+                  .Include(x => x.Category)
+                  .Include(x => x.SubscriptionPlans)
+                  .FirstOrDefaultAsync(x => x.Id == id);
 
         if (product is null)
             throw new NotFoundException("Product not found.");

@@ -21,8 +21,8 @@ namespace ECommerce.Persistence.Repositories
             var userRoles = await (
                 from userRole in _context.UserRoles
                 join role in _context.Roles
-                on userRole.RoleId equals role.Id
-                where userIds.Contains(userRole.RoleId)
+                    on userRole.RoleId equals role.Id
+                where userIds.Contains(userRole.UserId)
                 select new
                 {
                     userRole.UserId,
@@ -32,8 +32,8 @@ namespace ECommerce.Persistence.Repositories
             return userRoles
                 .GroupBy(x => x.UserId)
                 .ToDictionary(
-                       x => x.Key,
-                       x => x.Select(x => x.RoleName).ToList()
+                    x => x.Key,
+                    x => x.Select(x => x.RoleName).ToList()
                 );
         }
     }

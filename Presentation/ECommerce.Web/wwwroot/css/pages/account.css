@@ -1,0 +1,21 @@
+/* Giriş, qeydiyyat və profil */
+.auth { display: grid; grid-template-columns: 1fr 1fr; max-width: 920px; margin-inline: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+.auth-side { color: #fff; padding: 40px 34px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; background: linear-gradient(transparent 20%, rgba(12,45,37,.95)), url("../../images/banners/auth.svg") center / cover; }
+.auth-form { padding: 40px 34px; display: grid; gap: 18px; align-content: center; }
+.auth-form h1 { font-size: 30px; }
+.demo-note { background: var(--accent-soft); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; }
+
+.profile { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+.avatar { width: 68px; height: 68px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.user-card { display: grid; gap: 14px; }
+.order { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-top: 14px; }
+.order-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.order li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }
+.order-total { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.order-state { font-size: 12px; font-weight: 700; background: var(--bg-alt); border-radius: 999px; padding: 3px 10px; }
+
+@media (max-width: 760px) {
+  .auth, .profile { grid-template-columns: 1fr; }
+  .auth-side { min-height: 170px; padding: 24px; }
+  .auth-form { padding: 28px 20px; }
+}

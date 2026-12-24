@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
+namespace ECommerce.Application.DTOs.Carts;
 
-namespace ECommerce.Application.DTOs.Carts
+public class AddCartItemDto
 {
-    public class AddCartItemDto
-    {
-        public Guid ProductId { get; set; }
-        public int Quantity { get; set; }
-    }
+    public Guid ProductId { get; set; }
+
+    public Guid? SubscriptionPlanId { get; set; }
+
+    public int Quantity { get; set; }
 }

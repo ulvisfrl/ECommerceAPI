@@ -1,4 +1,5 @@
-﻿using ECommerce.Application.Interfaces.Repositories;
+﻿
+using ECommerce.Application.Interfaces.Repositories;
 using ECommerce.Domain.Entities;
 using ECommerce.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
@@ -13,15 +14,17 @@ public class CartItemRepository
     {
     }
 
-    public async Task<CartItem?> GetByCartAndProductIdAsync(
+    public async Task<CartItem?> GetByCartAndProductAndPlanAsync(
         Guid cartId,
         Guid productId,
+        Guid? subscriptionPlanId,
         bool tracking = false)
     {
         return await GetAll(tracking)
             .FirstOrDefaultAsync(x =>
                 x.CartId == cartId &&
-                x.ProductId == productId);
+                x.ProductId == productId &&
+                x.SubscriptionPlanId == subscriptionPlanId);
     }
 
     public async Task<CartItem?> GetByIdAndCartIdAsync(

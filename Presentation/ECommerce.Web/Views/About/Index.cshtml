@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Haqqımızda — OyunBazar";
+    ViewData["Page"] = "about";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/info.css" asp-append-version="true">
+}
+
+<section class="page-head"><div class="container"><div class="breadcrumbs"><a asp-controller="Home" asp-action="Index">Ana səhifə</a><span>/</span><span>Haqqımızda</span></div><h1>Haqqımızda</h1><p class="muted">Rəqəmsal məhsulların onlayn mağazası.</p></div></section>
+<section class="section">
+    <div class="container split">
+        <div>
+            <h2>Oyunçular üçün rahat mağaza</h2>
+            <p class="muted">OyunBazar oyun açarlarını və rəqəmsal abunəlikləri bir yerə toplayır. Məqsədimiz seçimi asan, qiyməti aydın, sifarişi isə sadə etməkdir.</p>
+            <p class="muted">Bütün qiymətlər manatla göstərilir. Sifarişinizi WhatsApp üzərindən göndərirsiniz və canlı operatorla əlaqə saxlayırsınız.</p>
+        </div>
+        <img src="~/images/banners/hero.svg" alt="">
+    </div>
+</section>
+<section class="section alt">
+    <div class="container">
+        <div class="section-head"><h2>Nəyə üstünlük veririk</h2></div>
+        <div class="values">
+            <div class="panel"><h3>Aydın qiymət</h3><p class="muted">Gördüyünüz məbləğ AZN ilədir, endirim olduqda köhnə qiymət də göstərilir.</p></div>
+            <div class="panel"><h3>Canlı dəstək</h3><p class="muted">Aktivləşdirmə zamanı sualınız yaranarsa, birbaşa yazın.</p></div>
+            <div class="panel"><h3>Geniş seçim</h3><p class="muted">PS4, PS5, PC və Xbox oyunları, video, musiqi və təhsil abunəlikləri.</p></div>
+        </div>
+    </div>
+</section>
+<section class="section cta">
+    <div class="container"><h2>Sualınız var?</h2><p class="muted">Komandamıza yazın, kömək edək.</p><a class="btn btn-primary" asp-controller="Home" asp-action="Contact">Bizimlə əlaqə</a></div>
+</section>

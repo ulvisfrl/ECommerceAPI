@@ -75,40 +75,7 @@ namespace ECommerce.Application.Services
 
         public async Task<OrderResponseDto> CreateOrderAsync(Guid userId, CreateOrderDto dto)
         {
-            await _unitOfWork.BeginTransactionAsync();
-
-            try
-            {
-                var cart = await _cartRepository.GetCartWithItemsAsync(userId);
-
-                if (cart is null || !cart.CartItems.Any())
-                    throw new BadRequestException("Cart is empty.");
-
-                var order = OrderConverter.ToEntity(dto, userId, cart);
-
-                foreach (var item in order.OrderItems.OrderBy(x => x.ProductId))
-                {
-                    var updated = await _productRepository.DecreaseStockAsync(item.ProductId, item.Quantity);
-
-                    if (!updated)
-                        throw new BadRequestException($"Insufficient stock for {item.ProductName}.");
-                }
-
-                await _orderRepository.AddAsync(order);
-
-                await ClearCartAsync(cart.Id);
-
-                await _unitOfWork.SaveChangesAsync();
-
-                await _unitOfWork.CommitTransactionAsync();
-
-                return OrderConverter.ToDto(order);
-            }
-            catch
-            {
-                await _unitOfWork.RollbackTransactionAsync();
-                throw;
-            }
+            throw new Exception();
         }
 
 

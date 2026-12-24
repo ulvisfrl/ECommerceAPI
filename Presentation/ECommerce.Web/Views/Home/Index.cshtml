@@ -1,0 +1,374 @@
+﻿@model List<ProductResponseDto>
+
+@{
+    ViewData["Title"] = "OyunBazar — Oyunlar və abunəliklər";
+    ViewData["Page"] = "home";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true">
+}
+
+<section class="hero">
+    <div class="container">
+        <div class="hero-grid">
+            <div>
+                <span class="eyebrow">PS4 · PS5 · PC · Xbox</span>
+                <h1>Oyunlar və abunəliklər, bir yerdə.</h1>
+                <p class="lead">Rəqəmsal oyun açarları və məşhur xidmətlərin abunəlikləri. Səbəti doldurun, sifarişi WhatsApp ilə bir toxunuşla göndərin.</p>
+                <div class="hero-cta">
+                    <a asp-controller="Games" asp-action="Index" class="btn btn-primary">Oyunlara bax</a>
+                    <a asp-controller="Subscriptions" asp-action="Index" class="btn btn-ghost">Abunəliklər</a>
+                </div>
+            </div>
+            <div class="hero-art">
+                <img src="~/images/banners/hero.svg" alt="">
+                <div class="hero-float"><strong>Endirimlər aktivdir</strong><span>Seçilmiş oyunlarda −72%-dək</span></div>
+            </div>
+        </div>
+        <ul class="hero-points">
+            <li><strong>Sürətli çatdırılma</strong><span>Açar və ya giriş məlumatı təsdiqdən sonra</span></li>
+            <li><strong>Rahat sifariş</strong><span>WhatsApp üzərindən birbaşa əlaqə</span></li>
+            <li><strong>Dəstək</strong><span>Hər gün 10:00 – 22:00</span></li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head"><h2>Seçilmiş oyunlar</h2><a class="text-link" asp-controller="Games" asp-action="Index">Hamısına bax →</a></div>
+        <div class="featured-grid" id="featured">
+            <a class="feature" asp-controller="Games" asp-action="Details" asp-route-id="expedition-33">
+                <img src="~/images/covers/expedition-33.svg" alt="">
+                <div class="feature-info"><h3>Clair Obscur: Expedition 33</h3><p>RPG · PS5, PC, Xbox · 84.90 ₼</p></div>
+            </a>
+            <a class="feature" asp-controller="Games" asp-action="Details" asp-route-id="ghost-yotei">
+                <img src="~/images/covers/ghost-yotei.svg" alt="">
+                <div class="feature-info"><h3>Ghost of Yōtei</h3><p>Macəra · PS5 · 129.90 ₼</p></div>
+            </a>
+            <a class="feature" asp-controller="Games" asp-action="Details" asp-route-id="re-requiem">
+                <img src="~/images/covers/re-requiem.svg" alt="">
+                <div class="feature-info"><h3>Resident Evil Requiem</h3><p>Qorxu · PS5, PC, Xbox · 119.90 ₼</p></div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section alt">
+    <div class="container">
+        <div class="section-head"><h2>Populyar oyunlar</h2><a class="text-link" asp-controller="Games" asp-action="Index" asp-route-sort="popular">Hamısına bax →</a></div>
+
+        <div class="grid games-grid" id="popular">
+            @foreach (var item in Model.OrderByDescending(x => x.CreatedAt).Take(4))
+            {
+                var price = item.DiscountPrice ?? item.Price;
+
+                <article class="card">
+                    <a class="cover"
+                       asp-controller="Games"
+                       asp-action="Details"
+                       asp-route-id="@item.Id">
+
+                        <img src="@item.ImageUrl" alt="@item.Name" loading="lazy">
+                        <span class="cover-title">@item.Name</span>
+
+                        @if (item.DiscountPrice.HasValue && item.DiscountPrice < item.Price)
+                        {
+                            <span class="badge">Endirim</span>
+                        }
+                    </a>
+
+                    <div class="card-body">
+                        <div>
+                            <a class="card-title"
+                               asp-controller="Games"
+                               asp-action="Details"
+                               asp-route-id="@item.Id">
+                                @item.Name
+                            </a>
+
+                            <div class="card-meta">
+                                @item.CategoryName · @item.Platform
+                            </div>
+                        </div>
+
+                        <div class="card-foot">
+                            <div class="price">
+                                <strong>@price.ToString("F2") ₼</strong>
+
+                                @if (item.DiscountPrice.HasValue && item.DiscountPrice < item.Price)
+                                {
+                                    <s>@item.Price.ToString("F2") ₼</s>
+                                }
+                            </div>
+
+                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                <input type="hidden" name="ProductId" value="@item.Id" />
+                                <input type="hidden" name="Quantity" value="1" />
+
+                                <button type="submit" class="add-btn">
+                                    Səbətə əlavə et
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head"><h2>Yeni çıxanlar</h2><a class="text-link" asp-controller="Games" asp-action="Index" asp-route-sort="new">Hamısına bax →</a></div>
+        <div class="grid games-grid" id="newest">
+            <article class="card" data-item data-id="re-requiem" data-name="Resident Evil Requiem" data-genre="Qorxu" data-platforms="PS5 PC Xbox" data-price="119.9" data-old="119.9" data-pop="93" data-released="2026-02-27" data-stock="true" data-image="images/covers/re-requiem.svg">
+                <a class="cover" asp-controller="Games" asp-action="Details" asp-route-id="re-requiem" aria-label="Resident Evil Requiem">
+                    <img src="~/images/covers/re-requiem.svg" alt="" loading="lazy">
+                    <span class="cover-title">Resident Evil Requiem</span>
+                    <span class="badge new">Yeni</span>
+                </a>
+                <div class="card-body">
+                    <div>
+                        <a class="card-title" asp-controller="Games" asp-action="Details" asp-route-id="re-requiem">Resident Evil Requiem</a>
+                        <div class="card-meta">Qorxu · Rəqəmsal açar</div>
+                    </div>
+                    <div class="platforms"><span class="platform" data-p="PS5">PS5</span><span class="platform" data-p="PC">PC</span><span class="platform" data-p="Xbox">Xbox</span></div>
+                    <div class="card-foot">
+                        <div class="price"><strong>119.90 ₼</strong></div>
+                        <button type="button" class="add-btn" data-add-game data-platform="PS5">Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="arc-raiders" data-name="ARC Raiders" data-genre="Atıcı" data-platforms="PS5 PC Xbox" data-price="69.9" data-old="69.9" data-pop="89" data-released="2025-10-30" data-stock="true" data-image="images/covers/arc-raiders.svg">
+                <a class="cover" asp-controller="Games" asp-action="Details" asp-route-id="arc-raiders" aria-label="ARC Raiders">
+                    <img src="~/images/covers/arc-raiders.svg" alt="" loading="lazy">
+                    <span class="cover-title">ARC Raiders</span>
+                    <span class="badge new">Yeni</span>
+                </a>
+                <div class="card-body">
+                    <div>
+                        <a class="card-title" asp-controller="Games" asp-action="Details" asp-route-id="arc-raiders">ARC Raiders</a>
+                        <div class="card-meta">Atıcı · Rəqəmsal açar</div>
+                    </div>
+                    <div class="platforms"><span class="platform" data-p="PS5">PS5</span><span class="platform" data-p="PC">PC</span><span class="platform" data-p="Xbox">Xbox</span></div>
+                    <div class="card-foot">
+                        <div class="price"><strong>69.90 ₼</strong></div>
+                        <button type="button" class="add-btn" data-add-game data-platform="PS5">Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="bf6" data-name="Battlefield 6" data-genre="Atıcı" data-platforms="PS5 PC Xbox" data-price="109.9" data-old="129.9" data-pop="90" data-released="2025-10-10" data-stock="true" data-image="images/covers/bf6.svg">
+                <a class="cover" asp-controller="Games" asp-action="Details" asp-route-id="bf6" aria-label="Battlefield 6">
+                    <img src="~/images/covers/bf6.svg" alt="" loading="lazy">
+                    <span class="cover-title">Battlefield 6</span>
+                    <span class="badge new">Yeni</span><span class="badge">−15%</span>
+                </a>
+                <div class="card-body">
+                    <div>
+                        <a class="card-title" asp-controller="Games" asp-action="Details" asp-route-id="bf6">Battlefield 6</a>
+                        <div class="card-meta">Atıcı · Rəqəmsal açar</div>
+                    </div>
+                    <div class="platforms"><span class="platform" data-p="PS5">PS5</span><span class="platform" data-p="PC">PC</span><span class="platform" data-p="Xbox">Xbox</span></div>
+                    <div class="card-foot">
+                        <div class="price"><strong>109.90 ₼</strong><s>129.90 ₼</s></div>
+                        <button type="button" class="add-btn" data-add-game data-platform="PS5">Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="ghost-yotei" data-name="Ghost of Yōtei" data-genre="Macəra" data-platforms="PS5" data-price="129.9" data-old="129.9" data-pop="91" data-released="2025-10-02" data-stock="true" data-image="images/covers/ghost-yotei.svg">
+                <a class="cover" asp-controller="Games" asp-action="Details" asp-route-id="ghost-yotei" aria-label="Ghost of Yōtei">
+                    <img src="~/images/covers/ghost-yotei.svg" alt="" loading="lazy">
+                    <span class="cover-title">Ghost of Yōtei</span>
+                    <span class="badge new">Yeni</span>
+                </a>
+                <div class="card-body">
+                    <div>
+                        <a class="card-title" asp-controller="Games" asp-action="Details" asp-route-id="ghost-yotei">Ghost of Yōtei</a>
+                        <div class="card-meta">Macəra · Rəqəmsal açar</div>
+                    </div>
+                    <div class="platforms"><span class="platform" data-p="PS5">PS5</span></div>
+                    <div class="card-foot">
+                        <div class="price"><strong>129.90 ₼</strong></div>
+                        <button type="button" class="add-btn" data-add-game data-platform="PS5">Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section alt">
+    <div class="container">
+        <div class="section-head"><h2>Populyar abunəliklər</h2><a class="text-link" asp-controller="Subscriptions" asp-action="Index">Hamısına bax →</a></div>
+        <div class="grid subs-grid" id="subs">
+            <article class="card" data-item data-id="youtube" data-name="YouTube Premium" data-category="Video" data-colors="#c4302b #6d1a18">
+                <a class="sub-cover" style="--brand:#c4302b;--brand-2:#6d1a18" asp-controller="Subscriptions" asp-action="Details" asp-route-id="youtube">
+                    <span class="sub-mark" aria-hidden="true">Y</span><span class="sub-name">YouTube Premium</span><span class="sub-cat">Video</span>
+                </a>
+                <div class="card-body">
+                    <p class="desc">Reklamsız video, fon rejimində izləmə və YouTube Music.</p>
+                    <select class="plan-select" aria-label="YouTube Premium müddəti">
+                        <option value="1" data-price="6.5">1 ay — 6.50 ₼</option>
+                        <option value="3" data-price="17">3 ay — 17.00 ₼</option>
+                        <option value="12" data-price="62">1 il — 62.00 ₼</option>
+                    </select>
+                    <a class="text-link" asp-controller="Subscriptions" asp-action="Details" asp-route-id="youtube">Ətraflı →</a>
+                    <div class="card-foot">
+                        <div class="price"><strong data-price-label>6.50 ₼</strong></div>
+                        <button type="button" class="add-btn" data-add-sub>Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="netflix" data-name="Netflix" data-category="Video" data-colors="#8c1118 #1b0a0c">
+                <a class="sub-cover" style="--brand:#8c1118;--brand-2:#1b0a0c" asp-controller="Subscriptions" asp-action="Details" asp-route-id="netflix">
+                    <span class="sub-mark" aria-hidden="true">N</span><span class="sub-name">Netflix</span><span class="sub-cat">Video</span>
+                </a>
+                <div class="card-body">
+                    <p class="desc">Film və seriallar, bir neçə cihazda.</p>
+                    <select class="plan-select" aria-label="Netflix müddəti">
+                        <option value="1" data-price="12">1 ay — 12.00 ₼</option>
+                        <option value="3" data-price="33">3 ay — 33.00 ₼</option>
+                        <option value="12" data-price="120">1 il — 120.00 ₼</option>
+                    </select>
+                    <a class="text-link" asp-controller="Subscriptions" asp-action="Details" asp-route-id="netflix">Ətraflı →</a>
+                    <div class="card-foot">
+                        <div class="price"><strong data-price-label>12.00 ₼</strong></div>
+                        <button type="button" class="add-btn" data-add-sub>Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="spotify" data-name="Spotify Premium" data-category="Musiqi" data-colors="#1a9c4b #0c3b22">
+                <a class="sub-cover" style="--brand:#1a9c4b;--brand-2:#0c3b22" asp-controller="Subscriptions" asp-action="Details" asp-route-id="spotify">
+                    <span class="sub-mark" aria-hidden="true">S</span><span class="sub-name">Spotify Premium</span><span class="sub-cat">Musiqi</span>
+                </a>
+                <div class="card-body">
+                    <p class="desc">Reklamsız musiqi və oflayn dinləmə.</p>
+                    <select class="plan-select" aria-label="Spotify Premium müddəti">
+                        <option value="1" data-price="5.5">1 ay — 5.50 ₼</option>
+                        <option value="3" data-price="15">3 ay — 15.00 ₼</option>
+                        <option value="12" data-price="55">1 il — 55.00 ₼</option>
+                    </select>
+                    <a class="text-link" asp-controller="Subscriptions" asp-action="Details" asp-route-id="spotify">Ətraflı →</a>
+                    <div class="card-foot">
+                        <div class="price"><strong data-price-label>5.50 ₼</strong></div>
+                        <button type="button" class="add-btn" data-add-sub>Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="ps-plus" data-name="PlayStation Plus" data-category="Oyun" data-colors="#1450a3 #0a2350">
+                <a class="sub-cover" style="--brand:#1450a3;--brand-2:#0a2350" asp-controller="Subscriptions" asp-action="Details" asp-route-id="ps-plus">
+                    <span class="sub-mark" aria-hidden="true">P</span><span class="sub-name">PlayStation Plus</span><span class="sub-cat">Oyun</span>
+                </a>
+                <div class="card-body">
+                    <p class="desc">Onlayn oyun və hər ay oyun kolleksiyası.</p>
+                    <select class="plan-select" aria-label="PlayStation Plus müddəti">
+                        <option value="1" data-price="17">1 ay — 17.00 ₼</option>
+                        <option value="3" data-price="44">3 ay — 44.00 ₼</option>
+                        <option value="12" data-price="129">1 il — 129.00 ₼</option>
+                    </select>
+                    <a class="text-link" asp-controller="Subscriptions" asp-action="Details" asp-route-id="ps-plus">Ətraflı →</a>
+                    <div class="card-foot">
+                        <div class="price"><strong data-price-label>17.00 ₼</strong></div>
+                        <button type="button" class="add-btn" data-add-sub>Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="teklifler">
+    <div class="container">
+        <div class="promo">
+            <div><h2>Xüsusi təkliflər</h2><p>Seçilmiş oyunlarda böyük endirimlər. Kataloqda endirimli oyunların hamısını görün.</p></div>
+            <a asp-controller="Games" asp-action="Index" asp-route-sale="1" asp-route-sort="discount" class="btn btn-ghost">Endirimlərə bax</a>
+        </div>
+        <div class="grid games-grid" id="offers">
+            <article class="card" data-item data-id="civ-6" data-name="Civilization VI" data-genre="Strategiya" data-platforms="PS4 PC Xbox" data-price="19.9" data-old="69.9" data-pop="78" data-released="2016-10-21" data-stock="true" data-image="images/covers/civ-6.svg">
+                <a class="cover" asp-controller="Games" asp-action="Details" asp-route-id="civ-6" aria-label="Civilization VI">
+                    <img src="~/images/covers/civ-6.svg" alt="" loading="lazy">
+                    <span class="cover-title">Civilization VI</span>
+                    <span class="badge">−72%</span>
+                </a>
+                <div class="card-body">
+                    <div>
+                        <a class="card-title" asp-controller="Games" asp-action="Details" asp-route-id="civ-6">Civilization VI</a>
+                        <div class="card-meta">Strategiya · Rəqəmsal açar</div>
+                    </div>
+                    <div class="platforms"><span class="platform" data-p="PS4">PS4</span><span class="platform" data-p="PC">PC</span><span class="platform" data-p="Xbox">Xbox</span></div>
+                    <div class="card-foot">
+                        <div class="price"><strong>19.90 ₼</strong><s>69.90 ₼</s></div>
+                        <button type="button" class="add-btn" data-add-game data-platform="PS4">Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="nfs-unbound" data-name="Need for Speed Unbound" data-genre="Yarış" data-platforms="PS5 PC Xbox" data-price="34.9" data-old="99.9" data-pop="72" data-released="2022-12-02" data-stock="true" data-image="images/covers/nfs-unbound.svg">
+                <a class="cover" asp-controller="Games" asp-action="Details" asp-route-id="nfs-unbound" aria-label="Need for Speed Unbound">
+                    <img src="~/images/covers/nfs-unbound.svg" alt="" loading="lazy">
+                    <span class="cover-title">Need for Speed Unbound</span>
+                    <span class="badge">−65%</span>
+                </a>
+                <div class="card-body">
+                    <div>
+                        <a class="card-title" asp-controller="Games" asp-action="Details" asp-route-id="nfs-unbound">Need for Speed Unbound</a>
+                        <div class="card-meta">Yarış · Rəqəmsal açar</div>
+                    </div>
+                    <div class="platforms"><span class="platform" data-p="PS5">PS5</span><span class="platform" data-p="PC">PC</span><span class="platform" data-p="Xbox">Xbox</span></div>
+                    <div class="card-foot">
+                        <div class="price"><strong>34.90 ₼</strong><s>99.90 ₼</s></div>
+                        <button type="button" class="add-btn" data-add-game data-platform="PS5">Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="witcher-3" data-name="The Witcher 3" data-genre="RPG" data-platforms="PS4 PS5 PC Xbox" data-price="24.9" data-old="69.9" data-pop="93" data-released="2015-05-19" data-stock="true" data-image="images/covers/witcher-3.svg">
+                <a class="cover" asp-controller="Games" asp-action="Details" asp-route-id="witcher-3" aria-label="The Witcher 3">
+                    <img src="~/images/covers/witcher-3.svg" alt="" loading="lazy">
+                    <span class="cover-title">The Witcher 3</span>
+                    <span class="badge">−64%</span>
+                </a>
+                <div class="card-body">
+                    <div>
+                        <a class="card-title" asp-controller="Games" asp-action="Details" asp-route-id="witcher-3">The Witcher 3</a>
+                        <div class="card-meta">RPG · Rəqəmsal açar</div>
+                    </div>
+                    <div class="platforms"><span class="platform" data-p="PS4">PS4</span><span class="platform" data-p="PS5">PS5</span><span class="platform" data-p="PC">PC</span><span class="platform" data-p="Xbox">Xbox</span></div>
+                    <div class="card-foot">
+                        <div class="price"><strong>24.90 ₼</strong><s>69.90 ₼</s></div>
+                        <button type="button" class="add-btn" data-add-game data-platform="PS4">Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+            <article class="card" data-item data-id="it-takes-two" data-name="It Takes Two" data-genre="Macəra" data-platforms="PS4 PS5 PC Xbox" data-price="29.9" data-old="69.9" data-pop="81" data-released="2021-03-26" data-stock="true" data-image="images/covers/it-takes-two.svg">
+                <a class="cover" asp-controller="Games" asp-action="Details" asp-route-id="it-takes-two" aria-label="It Takes Two">
+                    <img src="~/images/covers/it-takes-two.svg" alt="" loading="lazy">
+                    <span class="cover-title">It Takes Two</span>
+                    <span class="badge">−57%</span>
+                </a>
+                <div class="card-body">
+                    <div>
+                        <a class="card-title" asp-controller="Games" asp-action="Details" asp-route-id="it-takes-two">It Takes Two</a>
+                        <div class="card-meta">Macəra · Rəqəmsal açar</div>
+                    </div>
+                    <div class="platforms"><span class="platform" data-p="PS4">PS4</span><span class="platform" data-p="PS5">PS5</span><span class="platform" data-p="PC">PC</span><span class="platform" data-p="Xbox">Xbox</span></div>
+                    <div class="card-foot">
+                        <div class="price"><strong>29.90 ₼</strong><s>69.90 ₼</s></div>
+                        <button type="button" class="add-btn" data-add-game data-platform="PS4">Əlavə et</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section alt">
+    <div class="container">
+        <div class="section-head"><h2>Necə işləyir</h2></div>
+        <ol class="steps">
+            <li><span>1</span><div><h3>Məhsulu seçin</h3><p>Oyunu və ya abunəliyi səbətə əlavə edin.</p></div></li>
+            <li><span>2</span><div><h3>WhatsApp ilə sifariş edin</h3><p>Səbətdəki siyahı hazır mesaj kimi göndərilir.</p></div></li>
+            <li><span>3</span><div><h3>Məlumatı alın</h3><p>Ödəniş təsdiqləndikdən sonra açar və ya təlimat göndərilir.</p></div></li>
+        </ol>
+    </div>
+</section>
+

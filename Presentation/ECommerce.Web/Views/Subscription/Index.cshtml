@@ -1,0 +1,136 @@
+﻿@model PagedResponse<ProductResponseDto>
+
+@{
+    ViewData["Title"] = "Abunəliklər — OyunBazar";
+    ViewData["Page"] = "subscriptions";
+}
+
+<section class="page-head">
+    <div class="container">
+        <div class="breadcrumbs"><a asp-controller="Home" asp-action="Index">Ana səhifə</a><span>/</span><span>Abunəliklər</span></div>
+        <h1>Rəqəmsal abunəliklər</h1>
+        <p class="muted">Müddəti seçin, qiymət avtomatik dəyişir.</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container">
+        <div class="grid subs-grid" id="grid">
+            @foreach (var item in Model.Items)
+            {
+                var firstPlan = item.SubscriptionPlans
+                    .OrderBy(x => x.DurationMonths)
+                    .FirstOrDefault();
+
+                var firstPrice = firstPlan == null
+                    ? 0
+                    : firstPlan.DiscountPrice ?? firstPlan.Price;
+
+                <article class="card"
+                         data-item
+                         data-id="@item.Id"
+                         data-name="@item.Name"
+                         data-category="@item.CategoryName"
+                         data-colors="#8c1118 #1b0a0c">
+
+                    <a class="sub-cover"
+                       style="--brand:#343a40; --brand-2:#171a1d"
+                       asp-controller="Subscriptions"
+                       asp-action="Details"
+                       asp-route-id="@item.Id">
+
+                        <span class="sub-mark" aria-hidden="true">
+                            @item.Name.Substring(0, 1).ToUpper()
+                        </span>
+
+                        <span class="sub-name">@item.Name</span>
+                        <span class="sub-cat">@item.CategoryName</span>
+                    </a>
+
+                    <div class="card-body">
+                        <p class="desc">@item.Description</p>
+
+                        <select class="plan-select" aria-label="@item.Name müddəti">
+                            @foreach (var plan in item.SubscriptionPlans.OrderBy(x => x.DurationMonths))
+                            {
+                                var currentPrice = plan.DiscountPrice ?? plan.Price;
+
+                                var durationText = plan.DurationMonths == 12
+                                    ? "1 il"
+                                    : $"{plan.DurationMonths} ay";
+
+                                <option value="@plan.Id"
+                                        data-price="@currentPrice"
+                                        data-old-price="@(plan.DiscountPrice.HasValue ? plan.Price : 0)">
+                                    @durationText — @currentPrice.ToString("0.00") ₼
+                                </option>
+                            }
+                        </select>
+
+                        <a class="text-link"
+                           asp-controller="Subscriptions"
+                           asp-action="Details"
+                           asp-route-id="@item.Id">
+                            Ətraflı →
+                        </a>
+
+                        <div class="card-foot">
+                            <div class="price">
+                                @if (firstPlan != null)
+                                {
+                                    @if (firstPlan.DiscountPrice.HasValue)
+                                    {
+                                        <s>@firstPlan.Price.ToString("0.00") ₼</s>
+                                    }
+
+                                    <strong data-price-label>
+                                        @firstPrice.ToString("0.00") ₼
+                                    </strong>
+                                }
+                                else
+                                {
+                                    <strong>Qiymət mövcud deyil</strong>
+                                }
+                            </div>
+
+                            <button type="button"
+                                    class="add-btn"
+                                    data-add-sub
+                                    data-product-id="@item.Id">
+                                Əlavə et
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/pages/subscription.js" asp-append-version="true"></script>
+    document.querySelectorAll(".plan-select").forEach(select => {
+    select.addEventListener("change", function () {
+    const card = this.closest(".card");
+    const option = this.selectedOptions[0];
+
+    const price = option.dataset.price;
+    const oldPrice = Number(option.dataset.oldPrice);
+
+    const priceContainer = card.querySelector(".price");
+
+    priceContainer.innerHTML = "";
+
+    if (oldPrice > 0) {
+    const oldPriceElement = document.createElement("s");
+    oldPriceElement.textContent = oldPrice.toFixed(2) + " ₼";
+    priceContainer.appendChild(oldPriceElement);
+    }
+
+    const currentPriceElement = document.createElement("strong");
+    currentPriceElement.setAttribute("data-price-label", "");
+    currentPriceElement.textContent = Number(price).toFixed(2) + " ₼";
+
+    priceContainer.appendChild(currentPriceElement);
+    });
+    });
+}

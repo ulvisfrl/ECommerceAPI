@@ -1,0 +1,34 @@
+﻿@{
+    ViewData["Title"] = "Əlaqə — OyunBazar";
+    ViewData["Page"] = "contact";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/info.css" asp-append-version="true">
+}
+
+<section class="page-head"><div class="container"><div class="breadcrumbs"><a asp-controller="Home" asp-action="Index">Ana səhifə</a><span>/</span><span>Əlaqə</span></div><h1>Əlaqə</h1><p class="muted">Sual və təklifləriniz üçün bizə yazın.</p></div></section>
+<section class="section">
+    <div class="container contact">
+        <aside class="panel">
+            <dl class="contact-list">
+                <div><dt>WhatsApp</dt><dd>Nömrə tezliklə əlavə ediləcək</dd></div>
+                <div><dt>E-poçt</dt><dd><a href="mailto:destek@@oyunbazar.example">destek@@oyunbazar.example</a></dd></div>
+                <div><dt>İş saatları</dt><dd>Hər gün 10:00 – 22:00</dd></div>
+                <div><dt>Ünvan</dt><dd>Bakı, Azərbaycan</dd></div>
+            </dl>
+        </aside>
+        <div class="panel">
+            <form class="form" id="contactForm" novalidate>
+                <div class="field"><label for="name">Adınız</label><input class="input" id="name" autocomplete="name"></div>
+                <div class="field"><label for="subject">Mövzu</label><select class="input" id="subject"><option>Sifariş</option><option>Aktivləşdirmə</option><option>Qaytarma</option><option>Digər</option></select></div>
+                <div class="field"><label for="message">Mesaj</label><textarea class="input" id="message"></textarea></div>
+                <p class="form-error" id="error" role="alert"></p>
+                <button class="btn btn-wa" type="submit">WhatsApp ilə göndər</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/pages/contact.js" asp-append-version="true"></script>
+}

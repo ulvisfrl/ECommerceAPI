@@ -48,7 +48,7 @@ namespace ECommerce.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = category.Id }, category);
         }
 
-        [Authorize(Roles = RoleConstants.Admin)]
+        //[Authorize(Roles = RoleConstants.Admin)]
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> Update(Guid id, UpdateCategoryDto dto)
         {
@@ -56,7 +56,7 @@ namespace ECommerce.API.Controllers
             return Ok(category);
         }
 
-        [Authorize(Roles = RoleConstants.Admin)]
+        //[Authorize(Roles = RoleConstants.Admin)]
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
         {

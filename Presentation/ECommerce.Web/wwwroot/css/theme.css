@@ -1,0 +1,119 @@
+/* OyunBazar vizual mövzusu: global, components və səhifə stillərindən sonra yüklənir */
+@import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Saira:wdth,wght@75..100,600..800&display=swap");
+:root{--bg:#eef0ec;--bg-alt:#e3e7e1;--text:#13211e;--muted:#55635f;--line:#d5dbd4;--line-hover:#9fb0a9;--accent:#0f7a5f;--accent-dark:#0a5c47;--accent-soft:#dcefe7;--ink:#0e1f1c;--amber:#ffb531;--radius:10px;--radius-lg:18px;--shadow:0 18px 36px -18px rgba(14,31,28,.4);--font:"Onest",system-ui,sans-serif;--display:"Saira",var(--font)}
+body{line-height:1.65}
+h1,h2,h3,.logo,.price strong,.big-price strong,.sub-name,.cover-title,.plan b{font-family:var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+h1,h2{font-stretch:85%;font-weight:750;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px)}
+.btn,.add-btn{border-radius:8px;min-height:40px}
+.add-btn,.btn-primary{background:var(--accent);color:#fff}
+.add-btn:hover:not(:disabled),.btn-primary:hover{background:var(--accent-dark)}
+
+.site-header,.site-footer{--muted:#a9bdb6;--line:#27403a;background:var(--ink);color:#eef5f2}
+.site-header{border-bottom:3px solid var(--accent)}
+.header-row{min-height:74px}
+.logo{font-size:24px;font-weight:800}.logo span span,.text-link:is(.site-footer *){color:#4fd0a8}
+.logo img{width:36px;height:36px}
+.main-nav{gap:4px}
+.main-nav a{padding:8px 12px;border:0;border-radius:8px;font-weight:500}
+.main-nav a:hover,.main-nav a.active{color:#fff;background:#1c332e}
+.header-search input{background:#1a302b;border-color:var(--line);color:#fff;padding-block:11px}
+.header-search input:focus{background:#213b35}
+.icon-link,.menu-toggle{background:transparent;color:#fff}
+.icon-link:hover,.menu-toggle:hover{border-color:#4fd0a8}
+.cart-btn{background:var(--amber);color:var(--ink);font-weight:600}.cart-btn:hover{background:#ffc75e}
+.cart-count{background:var(--ink);color:#fff}
+
+.section{padding:68px 0}
+.section-head{border-bottom:1px solid var(--line);padding-bottom:14px}
+.page-head{background:linear-gradient(105deg,var(--ink) 60%,#17493c);color:#fff;padding:40px 0;--muted:#b6c9c2;--line:#35534b}
+.page-head .chip{background:transparent;color:#fff}.page-head .chip.active{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+
+/* Oyun kartları */
+.card{border-radius:14px;animation:none;box-shadow:0 1px 2px rgba(14,31,28,.08)}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.games-grid .card{background:var(--ink);border-color:var(--ink);color:#fff;--muted:#a9bdb6;--line:#2c4740}
+.card .cover{aspect-ratio:1/1;background:var(--ink)}
+.card .cover::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,var(--ink))}
+.card .cover-title{display:none}
+.card-title{font-size:17px;line-height:1.35;display:block}.games-grid .card-title:hover{color:#4fd0a8}
+.platform{background:transparent;font-size:11px;padding:2px 8px;color:#fff}
+.platform[data-p^="PS"]{border-color:#4a7dff;background:#1d3470}
+.platform[data-p="Xbox"]{border-color:#3fae49;background:#155221}
+.platform[data-p="PC"]{border-color:#7d8d98;background:#34434d}
+.price strong{font-size:23px;font-weight:750}.games-grid .price strong{color:var(--amber)}
+.badge{z-index:1;border-radius:6px;background:var(--amber);color:var(--ink);font-size:13px;padding:4px 10px}
+.badge.new{background:#fff}.badge.out{color:#fff}
+
+/* Abunəlik kartları */
+.sub-cover{height:142px;background:linear-gradient(140deg,var(--brand),var(--brand-2))}
+.sub-cover::before{border-radius:0;background:rgba(255,255,255,.12);transform:rotate(24deg)}
+.sub-cover::after{display:none}.card:hover .sub-cover::before{transform:rotate(36deg)}
+.sub-mark{position:absolute;top:14px;left:16px;width:46px;height:46px;border-radius:12px;background:#fff;color:#13211e;display:grid;place-items:center;font:800 24px var(--display);z-index:1}
+.subs-grid .card-body{border-top:2px dashed var(--line)}
+.plan-select{background:var(--bg);font-weight:600;padding:11px 12px}
+
+/* Ana səhifə */
+.hero{background:linear-gradient(115deg,var(--ink) 55%,#155443);color:#fff;border:0;--muted:#b9cdc6}
+.hero h1{font-size:clamp(36px,5.6vw,64px);line-height:1.04;font-weight:800}
+.eyebrow{background:none;color:#4fd0a8;padding:0}
+.hero .btn-primary{background:var(--amber);color:var(--ink)}
+.hero .btn-ghost{background:transparent;color:#fff;border-color:#5b7a71}
+.hero-art>img{border:1px solid #3b5c53}.hero-float{color:var(--ink);animation:none;--muted:#55635f}
+.hero-points{gap:0;border-top:1px solid #35534b;margin-top:48px}.hero-points li{background:none;border:0;border-radius:0;padding:20px 16px 0 0}
+.feature{box-shadow:var(--shadow)}.feature-info h3{font-size:26px}
+.promo{background-image:linear-gradient(90deg,#ffb531 45%,rgba(255,181,49,.55)),url("../images/banners/offers.svg");color:var(--ink);--muted:var(--ink)}
+.promo .btn-ghost{background:var(--ink);color:#fff}
+.steps li{background:var(--surface);border-radius:14px;padding:22px}.steps li>span{background:var(--ink);color:#fff}
+
+/* Kataloq və detallar */
+.filters{border-top:4px solid var(--accent)}
+.detail-cover{border:6px solid var(--ink)}
+.big-price strong{font-size:44px}.big-price em{background:var(--amber);color:var(--ink)}
+.buy-box{box-shadow:var(--shadow);border-top:4px solid var(--amber)}
+.sub-hero{border:0}
+
+/* Səbət, hesab, məlumat */
+.panel{box-shadow:0 1px 2px rgba(14,31,28,.07)}
+.summary{border-top:4px solid var(--amber)}.sum-row.total strong{font:750 26px var(--display)}
+.auth{border:0}.auth-form .input{background:var(--bg);padding:12px}
+.user-card{border-top:64px solid var(--ink)}.avatar{margin-top:-58px;border:4px solid #fff;border-radius:18px}
+.order{background:var(--bg)}
+[data-page=about] .values .panel{border:0;background:var(--ink);color:#fff;--muted:#b6c9c2}
+[data-page=contact] .contact>:first-child{background:var(--ink);color:#fff;--muted:#a9bdb6}
+[data-page=faq] details{padding:18px 22px}[data-page=faq] details[open]{border-left:5px solid var(--accent)}
+.site-footer{border:0;padding-top:60px}
+.footer-grid{grid-template-columns:1.5fr repeat(3,1fr) 1.3fr}
+.footer-grid h4{font-size:16px;color:#fff}.footer-grid li a:hover{color:#4fd0a8}
+.social{display:flex;gap:8px;margin-top:14px}.legal{border-color:var(--line)}
+
+@media(max-width:1040px){.footer-grid{grid-template-columns:repeat(3,1fr)}.main-nav a{border-radius:0}.header-row{padding-block:10px}}
+@media(max-width:860px){.section{padding:44px 0}.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.games-grid .price strong{font-size:19px}.hero-points li{padding-top:14px}.badge{font-size:11px;padding:2px 6px}}
+.container{max-width:1220px}
+.main-nav{gap:0}.main-nav a{padding-inline:10px}
+.sub-cover.sub-hero{height:300px}.sub-hero .sub-mark{top:28px;left:28px;width:72px;height:72px;font-size:38px}
+@media(max-width:860px){.sub-cover.sub-hero{height:210px}}
+@media(max-width:520px){.logo{font-size:20px;gap:6px}.logo img{width:30px;height:30px}.header-actions{gap:6px}.cart-btn{padding:0 10px}}
+
+/* Checkbox */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px!important;height:22px!important;margin:0;border:2px solid var(--line-hover);border-radius:7px;background:#fff center/14px no-repeat;cursor:pointer;transition:background-color .15s,border-color .15s}
+input[type=checkbox]:hover{border-color:var(--accent)}
+input[type=checkbox]:checked{border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5'/%3E%3C/svg%3E")}
+.check{gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:500;line-height:1.35}
+.check:hover{border-color:var(--line-hover)}
+.check:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
+
+/* Dropdown */
+select.input,select.plan-select{appearance:none;-webkit-appearance:none;cursor:pointer;min-height:46px;padding:10px 42px 10px 14px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230f7a5f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center/16px}
+select.input:hover,select.plan-select:hover{border-color:var(--accent)}
+select.input:focus,select.plan-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+/* Açılan siyahı (dəstəkləyən brauzerlərdə) */
+@supports (appearance:base-select){
+select.input,select.plan-select,select.input::picker(select),select.plan-select::picker(select){appearance:base-select}
+select.input::picker-icon,select.plan-select::picker-icon{display:none}
+select.input::picker(select),select.plan-select::picker(select){margin-block:6px;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);min-width:anchor-size(width)}
+select.input option,select.plan-select option{padding:10px 12px;border-radius:8px;font-weight:500;color:var(--text);cursor:pointer}
+select.input option:hover,select.input option:focus,select.plan-select option:hover,select.plan-select option:focus{background:var(--bg)}
+select.input option:checked,select.plan-select option:checked{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
+}

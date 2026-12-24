@@ -4,10 +4,13 @@ namespace ECommerce.Application.Interfaces.Repositories;
 
 public interface ICartItemRepository : IRepository<CartItem>
 {
-    Task<CartItem?> GetByCartAndProductIdAsync(
+
+    Task<CartItem?> GetByCartAndProductAndPlanAsync(
         Guid cartId,
         Guid productId,
+        Guid? subscriptionPlanId,
         bool tracking = false);
+
 
     Task<CartItem?> GetByIdAndCartIdAsync(
         Guid id,

@@ -1,0 +1,41 @@
+/* Oyun və abunəlik detal səhifələri */
+.detail { display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: start; }
+.detail > * { min-width: 0; }
+.detail-cover { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); position: relative; }
+.detail-cover img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; }
+.detail-cover .cover-title { font-size: 30px; padding: 60px 24px 20px; }
+.detail h1 { font-size: clamp(28px, 3.4vw, 38px); margin-bottom: 8px; }
+.buy-box { margin-top: 20px; display: grid; gap: 16px; }
+.big-price { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.big-price strong { font-size: 34px; letter-spacing: -0.5px; }
+.big-price s { color: var(--muted); }
+.big-price em { background: var(--danger); color: #fff; font-style: normal; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.buttons .btn { flex: 1 1 180px; }
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 24px; }
+.specs div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.specs dt { font-size: 13px; color: var(--muted); }
+.specs dd { font-weight: 600; }
+.about-block { margin-top: 28px; }
+.about-block h2 { font-size: 22px; margin-bottom: 8px; }
+
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; border: 0; }
+.plans legend { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.plan { cursor: pointer; position: relative; }
+.plan input { position: absolute; opacity: 0; }
+.plan span { display: grid; gap: 2px; text-align: center; border: 2px solid var(--line); border-radius: var(--radius); padding: 12px 6px; background: var(--surface); transition: .15s; }
+.plan small { color: var(--muted); font-size: 12px; }
+.plan input:checked + span { border-color: var(--accent); background: var(--accent-soft); }
+.plan input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sub-hero { height: 300px; padding: 28px; }
+.sub-hero .sub-name { font-size: clamp(30px, 4vw, 44px); }
+.sub-hero::before { width: 320px; height: 320px; top: -110px; right: -70px; }
+.sub-hero::after { width: 160px; height: 160px; right: 160px; bottom: -60px; }
+.features { display: grid; gap: 8px; margin-top: 12px; }
+.features li::before { content: "✓"; color: var(--accent); font-weight: 700; margin-right: 10px; }
+
+@media (max-width: 860px) {
+  .detail { grid-template-columns: 1fr; gap: 24px; }
+  .sub-hero { height: 190px; padding: 20px; }
+}
+@media (max-width: 420px) { .plans { grid-template-columns: 1fr; } }

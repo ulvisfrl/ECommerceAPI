@@ -1,0 +1,210 @@
+﻿@model CartResponseDto
+
+@{
+    ViewData["Title"] = "Səbət — OyunBazar";
+    ViewData["Page"] = "cart";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/cart.css"
+          asp-append-version="true">
+}
+
+<section class="page-head">
+    <div class="container">
+        <div class="breadcrumbs">
+            <a asp-controller="Home" asp-action="Index">Ana səhifə</a>
+            <span>/</span>
+            <span>Səbət</span>
+        </div>
+
+        <h1>Səbət</h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+
+        @if (Model.Items.Any())
+        {
+            <div class="cart-layout">
+
+                <div class="panel" id="items">
+
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="cart-row">
+
+                            <div class="thumb-wrapper">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img class="thumb"
+                                         src="@item.ImageUrl"
+                                         alt="@item.ProductName">
+                                }
+                                else
+                                {
+                                    <div class="thumb brand">
+                                        OB
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="info">
+                                <b>@item.ProductName</b>
+
+                                @if (item.DurationMonths.HasValue)
+                                {
+                                    <small>
+                                        @item.DurationMonths aylıq abunəlik
+                                    </small>
+                                }
+                                else
+                                {
+                                    <small>Oyun</small>
+                                }
+
+                                <small>
+                                    @item.UnitPrice.ToString("0.00") ₼
+                                </small>
+                            </div>
+
+                            <div class="qty">
+                                <span>@item.Quantity</span>
+                            </div>
+
+                            <strong class="line-total">
+                                @item.TotalPrice.ToString("0.00") ₼
+                            </strong>
+
+                            <form asp-controller="Cart"
+                                  asp-action="Remove"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="itemId"
+                                       value="@item.Id">
+
+                                <button type="submit" class="remove">
+                                    Sil
+                                </button>
+                            </form>
+
+                        </div>
+                    }
+
+                </div>
+
+                <aside class="panel summary">
+
+                    <h2>Sifarişin xülasəsi</h2>
+
+                    <div class="sum-row">
+                        <span>Məhsul sayı</span>
+                        <span>@Model.TotalQuantity</span>
+                    </div>
+
+                    <div class="sum-row total">
+                        <span>Cəmi</span>
+                        <strong>
+                            @Model.TotalPrice.ToString("0.00") ₼
+                        </strong>
+                    </div>
+
+                    <button class="btn btn-wa full"
+                            type="button"
+                            id="checkout">
+                        WhatsApp ilə sifarişi göndər
+                    </button>
+
+                    <p class="muted small">
+                        Sifariş siyahısı hazır mesaj kimi WhatsApp-da açılır.
+                        Ödəniş operatorla razılaşdırılır.
+                    </p>
+
+                    <form asp-controller="Cart"
+                          asp-action="Clear"
+                          method="post">
+
+                        <button type="submit" class="link-btn">
+                            Səbəti boşalt
+                        </button>
+                    </form>
+
+                </aside>
+
+            </div>
+        }
+        else
+        {
+            <div class="empty">
+                <h2>Səbət boşdur</h2>
+
+                <p>Kataloqdan oyun və ya abunəlik seçin.</p>
+
+                <p class="empty-actions">
+
+                    <a class="btn btn-primary"
+                       asp-controller="Game"
+                       asp-action="Index">
+                        Oyunlara bax
+                    </a>
+
+                    <a class="btn btn-ghost"
+                       asp-controller="Subscriptions"
+                       asp-action="Index">
+                        Abunəliklər
+                    </a>
+
+                </p>
+            </div>
+        }
+
+    </div>
+</section>
+
+                
+
+@section Scripts {
+    <script>
+        const items = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                                    Model.Items.Select(item => new
+                            {
+                                            Name = item.ProductName,
+                                            DurationMonths = item.DurationMonths,
+                                            Quantity = item.Quantity,
+                                            UnitPrice = item.UnitPrice,
+                                            TotalPrice = item.TotalPrice
+                            }),
+                    new System.Text.Json.JsonSerializerOptions
+                    {
+                                    PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+                    }
+                    ));
+
+        document.getElementById("checkout")?.addEventListener("click", function () {
+            let message = "Salam! OyunBazar-dan sifariş vermək istəyirəm:\n\n";
+
+            items.forEach((item, index) => {
+                message += `${index + 1}. ${item.name}\n`;
+
+                if (item.durationMonths !== null) {
+                    message += `Müddət: ${item.durationMonths} ay\n`;
+                }
+
+                message += `Miqdar: ${item.quantity}\n`;
+                message += `Qiymət: ${Number(item.unitPrice).toFixed(2)} ₼\n`;
+                message += `Cəmi: ${Number(item.totalPrice).toFixed(2)} ₼\n\n`;
+            });
+
+            message += `Ümumi məbləğ: ${Number(@Model.TotalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)).toFixed(2)} ₼\n\n`;
+            message += "Zəhmət olmasa sifarişimi təsdiqləyin.";
+
+            const phone = "994503363119";
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+            window.open(url, "_blank");
+        });
+    </script>
+}

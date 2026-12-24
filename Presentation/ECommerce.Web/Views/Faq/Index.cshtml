@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Tez-tez verilən suallar — OyunBazar";
+    ViewData["Page"] = "faq";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/info.css" asp-append-version="true">
+}
+
+<section class="page-head"><div class="container narrow"><div class="breadcrumbs"><a asp-controller="Home" asp-action="Index">Ana səhifə</a><span>/</span><span>Suallar</span></div><h1>Tez-tez verilən suallar</h1></div></section>
+<section class="section">
+    <div class="container narrow">
+        <div class="faq-group">
+            <h2>Sifariş və ödəniş</h2>
+            <details><summary>Sifarişi necə verim?</summary><p>Məhsulu səbətə əlavə edin və “WhatsApp ilə sifarişi göndər” düyməsini sıxın. Hazır mesajı göndərin.</p></details>
+            <details><summary>Ödənişi necə edirəm?</summary><p>Ödəniş üsulu operator tərəfindən WhatsApp-da sizinlə razılaşdırılır.</p></details>
+            <details><summary>Nə qədər gözləməliyəm?</summary><p>Sifarişlər ödəniş təsdiqləndikdən sonra, iş saatları ərzində göndərilir.</p></details>
+        </div>
+        <div class="faq-group">
+            <h2>Oyun açarları</h2>
+            <details><summary>PC (Steam) açarını necə aktivləşdirim?</summary><p>Steam proqramında “Games” menyusundan “Activate a Product on Steam” seçin və açarı daxil edin.</p></details>
+            <details><summary>PlayStation kodunu necə istifadə edim?</summary><p>PlayStation Store-da “Redeem Code” bölməsini açın və kodu daxil edin.</p></details>
+            <details><summary>Xbox kodunu necə istifadə edim?</summary><p>Microsoft Store-da “Redeem code” seçin və kodu yazın.</p></details>
+            <details><summary>Regiona diqqət etməliyəm?</summary><p>Bəli. Bəzi açarlar yalnız müəyyən regionda işləyir. Sifarişdən əvvəl hesabınızın regionunu operatora bildirin.</p></details>
+        </div>
+        <div class="faq-group">
+            <h2>Abunəliklər və dəstək</h2>
+            <details><summary>Abunəlik mənim hesabıma qoşulur?</summary><p>Xidmətdən asılıdır. Hər abunəliyin səhifəsində aktivləşdirmə üsulu göstərilib.</p></details>
+            <details><summary>Problem olarsa nə etməliyəm?</summary><p><a class="text-link" asp-controller="Home" asp-action="Contact">Əlaqə səhifəsindən</a> bizə yazın və sifariş nömrənizi göndərin.</p></details>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,75 @@
+﻿@using ECommerce.Web.Models.Carts
+@using System.Net.Http.Json
+@inject IHttpClientFactory HttpClientFactory
+
+@{
+    var current = ViewData["Page"] as string;
+    string Active(string key) => key == current ? "active" : "";
+
+    var cartCount = 0;
+
+    try
+    {
+        var client = HttpClientFactory.CreateClient("ECommerceAPI");
+        var cart = await client.GetFromJsonAsync<CartResponseDto>("api/cart");
+
+        cartCount = cart?.TotalQuantity ?? 0;
+    }
+    catch
+    {
+        cartCount = 0;
+    }
+}
+
+<!doctype html>
+<html lang="az">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" href="~/images/logo.svg">
+    <link rel="stylesheet" href="~/css/global.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true">
+</head>
+<body data-page="@current" data-root="@Url.Content("~/")" data-whatsapp="">
+    <header class="site-header">
+        <div class="container header-row">
+            <a asp-controller="Home" asp-action="Index" class="logo"><img src="~/images/logo.svg" alt=""><span>Oyun<span>Bazar</span></span></a>
+            <nav class="main-nav" id="mainNav" aria-label="Əsas menyu">
+                <a asp-controller="Home" asp-action="Index" class="@Active("home")">Ana səhifə</a><a asp-controller="Games" asp-action="Index" class="@Active("games")">Oyunlar</a><a asp-controller="Subscriptions" asp-action="Index" class="@Active("subscriptions")">Abunəliklər</a><a asp-controller="Home" asp-action="About" class="@Active("about")">Haqqımızda</a><a asp-controller="Home" asp-action="Contact" class="@Active("contact")">Əlaqə</a><a asp-controller="Home" asp-action="Faq" class="@Active("faq")">Suallar</a>
+            </nav>
+            <form class="header-search" asp-controller="Games" asp-action="Index" method="get" role="search">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                <input type="search" name="q" placeholder="Oyun axtar…" aria-label="Oyun axtar" value="@Context.Request.Query["q"]">
+            </form>
+            <div class="header-actions">
+                <a class="icon-link @(current is "login" or "register" or "profile" ? "active" : "")" id="accountLink" asp-controller="Account" asp-action="Login" aria-label="Daxil ol" title="Daxil ol">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+                </a>
+                <a class="cart-btn" asp-controller="Cart" asp-action="Index" aria-label="Səbət">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6"></path><circle cx="9" cy="20" r="1.4"></circle><circle cx="17" cy="20" r="1.4"></circle></svg>
+                    <span class="cart-label">Səbət</span> <span class="cart-count" id="cartCount">@cartCount</span>
+                </a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Menyu" aria-expanded="false" aria-controls="mainNav"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+            </div>
+        </div>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div><a asp-controller="Home" asp-action="Index" class="logo"><img src="~/images/logo.svg" alt=""><span>Oyun<span>Bazar</span></span></a><p class="muted small footer-about">Rəqəmsal məhsulların onlayn mağazası: oyun açarları və abunəliklər.</p><div class="social"><a class="icon-link" href="https://wa.me/" aria-label="WhatsApp" title="WhatsApp" target="_blank" rel="noopener"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"></path></svg></a><a class="icon-link" href="https://instagram.com/" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="12" cy="12" r="3.5"></circle></svg></a><a class="icon-link" href="https://t.me/" aria-label="Telegram" title="Telegram" target="_blank" rel="noopener"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 4 3z"></path></svg></a></div></div>
+            <div><h4>Mağaza</h4><ul><li><a asp-controller="Games" asp-action="Index">Oyunlar</a></li><li><a asp-controller="Subscriptions" asp-action="Index">Abunəliklər</a></li><li><a asp-controller="Cart" asp-action="Index">Səbət</a></li></ul></div>
+            <div><h4>Məlumat</h4><ul><li><a asp-controller="Home" asp-action="About">Haqqımızda</a></li><li><a asp-controller="Home" asp-action="Faq">Tez-tez verilən suallar</a></li><li><a asp-controller="Home" asp-action="Contact">Əlaqə</a></li></ul></div>
+            <div><h4>Hesab</h4><ul><li><a asp-controller="Account" asp-action="Login">Daxil ol</a></li><li><a asp-controller="Account" asp-action="Register">Qeydiyyat</a></li><li><a asp-controller="Account" asp-action="Profile">Profil</a></li></ul></div>
+            <div><h4>Əlaqə</h4><ul><li>destek@@oyunbazar.example</li><li>Hər gün 10:00 – 22:00</li></ul></div>
+        </div>
+        <div class="container small muted legal">© 2026 OyunBazar. Bütün brend adları və əmtəə nişanları müvafiq sahiblərinə məxsusdur. Sayt bu şirkətlərlə əlaqəli deyil.</div>
+    </footer>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

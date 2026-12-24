@@ -12,13 +12,20 @@ public static class ProductConverter
             Name = dto.Name.Trim(),
             Description = dto.Description,
             Price = dto.Price,
+            DiscountPrice = dto.DiscountPrice,
             Stock = dto.Stock,
             ImageUrl = dto.ImageUrl,
             ProductType = dto.ProductType,
             Platform = dto.Platform,
-            SubscriptionDurationMonths = dto.SubscriptionDurationMonths,
             CategoryId = dto.CategoryId,
-            IsAvailable = true
+            IsAvailable = true,
+
+            SubscriptionPlans = dto.SubscriptionPlans.Select(plan =>
+                new SubscriptionPlan
+                {
+                    DurationMonths = plan.DurationMonths,
+                    Price = plan.Price
+                }).ToList()
         };
     }
 
@@ -30,14 +37,23 @@ public static class ProductConverter
             Name = entity.Name,
             Description = entity.Description,
             Price = entity.Price,
+            DiscountPrice = entity.DiscountPrice,
             Stock = entity.Stock,
             ImageUrl = entity.ImageUrl,
             ProductType = entity.ProductType,
             Platform = entity.Platform,
-            SubscriptionDurationMonths = entity.SubscriptionDurationMonths,
             IsAvailable = entity.IsAvailable,
             CategoryId = entity.CategoryId,
             CategoryName = entity.Category.Name,
+
+            SubscriptionPlans = entity.SubscriptionPlans.Select(plan =>
+                new SubscriptionPlanResponseDto
+                {
+                    Id = plan.Id,
+                    DurationMonths = plan.DurationMonths,
+                    Price = plan.Price
+                }).ToList(),
+
             CreatedAt = entity.CreatedAt,
             UpdatedAt = entity.UpdatedAt
         };
@@ -48,11 +64,11 @@ public static class ProductConverter
         entity.Name = dto.Name.Trim();
         entity.Description = dto.Description;
         entity.Price = dto.Price;
+        entity.DiscountPrice = dto.DiscountPrice;
         entity.Stock = dto.Stock;
         entity.ImageUrl = dto.ImageUrl;
         entity.ProductType = dto.ProductType;
         entity.Platform = dto.Platform;
-        entity.SubscriptionDurationMonths = dto.SubscriptionDurationMonths;
         entity.CategoryId = dto.CategoryId;
         entity.IsAvailable = dto.IsAvailable;
     }

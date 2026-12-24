@@ -1,0 +1,171 @@
+﻿@model PagedResponse<ProductResponseDto>
+
+@{
+    ViewData["Title"] = "Oyunlar — OyunBazar";
+    ViewData["Page"] = "games";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/games.css" asp-append-version="true">
+}
+
+<section class="page-head">
+    <div class="container">
+        <div class="breadcrumbs"><a asp-controller="Home" asp-action="Index">Ana səhifə</a><span>/</span><span>Oyunlar</span></div>
+        <h1>Oyun kataloqu</h1>
+        <p class="muted">PlayStation, PC və Xbox üçün rəqəmsal oyunlar.</p>
+        <div class="chips platform-chips" id="platforms">
+            <button type="button" class="chip active" data-platform-filter="" aria-pressed="true">Hamısı</button>
+            <button type="button" class="chip" data-platform-filter="PS5" aria-pressed="false">PS5</button>
+            <button type="button" class="chip" data-platform-filter="PS4" aria-pressed="false">PS4</button>
+            <button type="button" class="chip" data-platform-filter="PC" aria-pressed="false">PC</button>
+            <button type="button" class="chip" data-platform-filter="Xbox" aria-pressed="false">Xbox</button>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container catalog">
+        <aside class="filters panel">
+            <div class="field"><label for="q">Axtarış</label><input class="input" type="search" id="q" placeholder="Oyunun adı…"></div>
+            <div class="field">
+                <label for="genre">Janr</label><select class="input" id="genre">
+                <option value="">Bütün janrlar</option>
+                <option value="Atıcı">Atıcı</option>
+                <option value="Döyüş">Döyüş</option>
+                <option value="İdman">İdman</option>
+                <option value="Qorxu">Qorxu</option>
+                <option value="Macəra">Macəra</option>
+                <option value="RPG">RPG</option>
+                <option value="Simulyator">Simulyator</option>
+                <option value="Strategiya">Strategiya</option>
+                <option value="Yarış">Yarış</option>
+            </select>
+        </div>
+        <div class="field"><label for="max">Maksimum qiymət: <output id="maxOut">130.00 ₼</output></label><input type="range" id="max" min="20" max="130" step="5" value="130"></div>
+        <label class="check"><input type="checkbox" id="sale"> Yalnız endirimlilər</label>
+        <label class="check"><input type="checkbox" id="stock"> Yalnız stokda olanlar</label>
+        <button class="btn btn-ghost full" id="reset" type="button">Filtrləri sıfırla</button>
+    </aside>
+
+    <div class="results">
+        <div class="results-bar">
+            <p class="muted small" id="count" role="status">@Model.Items.Count oyun tapıldı</p>
+            <select class="input sort" id="sort" aria-label="Sıralama">
+                <option value="popular">Populyar</option>
+                <option value="new">Ən yeni</option>
+                <option value="price-asc">Qiymət: ucuzdan bahaya</option>
+                <option value="price-desc">Qiymət: bahadan ucuza</option>
+                <option value="discount">Endirim</option>
+                <option value="name">Ad (A–Z)</option>
+            </select>
+        </div>
+        <p class="sub-hint" id="subHint" hidden>Abunəlik axtarırsınız? <a></a></p>
+        <ul id="subLinks" hidden>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="youtube">YouTube Premium</a></li>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="netflix">Netflix</a></li>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="spotify">Spotify Premium</a></li>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="ps-plus">PlayStation Plus</a></li>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="game-pass">Xbox Game Pass</a></li>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="discord">Discord Nitro</a></li>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="telegram">Telegram Premium</a></li>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="duolingo">Duolingo Super</a></li>
+            <li><a asp-controller="Subscriptions" asp-action="Details" asp-route-id="canva">Canva Pro</a></li>
+        </ul>
+        <div class="grid games-grid" id="grid">
+            @foreach (var item in Model.Items)
+            {
+                var hasDiscount = item.DiscountPrice.HasValue;
+                var discountPercent = hasDiscount && item.Price > 0
+                    ? (int)Math.Round((item.Price - item.DiscountPrice!.Value) / item.Price * 100)
+                    : 0;
+
+                <article class="card"
+                         data-item
+                         data-id="@item.Id"
+                         data-name="@item.Name"
+                         data-genre="@item.CategoryName"
+                         data-platforms="@item.Platform"
+                         data-price="@(item.DiscountPrice ?? item.Price)"
+                         data-old="@(hasDiscount ? item.Price : 0)"
+                         data-stock="@item.IsAvailable.ToString().ToLower()"
+                         data-image="@item.ImageUrl">
+
+                    <a class="cover"
+                       asp-controller="Games"
+                       asp-action="Details"
+                       asp-route-id="@item.Id"
+                       aria-label="@item.Name">
+
+                        <img src="@item.ImageUrl"
+                             alt="@item.Name"
+                             loading="lazy">
+
+                        <span class="cover-title">@item.Name</span>
+
+                        @if (hasDiscount)
+                        {
+                            <span class="badge">−@discountPercent%</span>
+                        }
+                    </a>
+
+                    <div class="card-body">
+                        <div>
+                            <a class="card-title"
+                               asp-controller="Games"
+                               asp-action="Details"
+                               asp-route-id="@item.Id">
+                                @item.Name
+                            </a>
+
+                            <div class="card-meta">
+                                @item.CategoryName · Rəqəmsal açar
+                            </div>
+                        </div>
+
+                        <div class="platforms">
+                            <span class="platform">@item.Platform</span>
+                        </div>
+
+                        <div class="card-foot">
+                            <div class="price">
+                                @if (hasDiscount)
+                                {
+                                    <s>@item.Price.ToString("0.00") ₼</s>
+                                    <strong>@item.DiscountPrice!.Value.ToString("0.00") ₼</strong>
+                                }
+                                else
+                                {
+                                    <strong>@item.Price.ToString("0.00") ₼</strong>
+                                }
+                            </div>
+
+                            <form asp-controller="Cart"
+                                  asp-action="Add"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="ProductId"
+                                       value="@item.Id" />
+
+                                <input type="hidden"
+                                       name="Quantity"
+                                       value="1" />
+
+                                <button type="submit" class="add-btn">
+                                    Səbətə əlavə et
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+        <p class="empty" id="empty" hidden>Heç nə tapılmadı. Filtrləri dəyişin.</p>
+        <nav class="pagination" id="pages" aria-label="Səhifələr"></nav>
+    </div>
+</div>
+</section>
+
+@section Scripts {
+    <script src="~/js/pages/games.js" asp-append-version="true"></script>
+}

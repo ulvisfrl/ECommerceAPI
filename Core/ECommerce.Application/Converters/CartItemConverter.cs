@@ -1,4 +1,5 @@
-﻿using ECommerce.Application.DTOs.Carts;
+﻿
+using ECommerce.Application.DTOs.Carts;
 using ECommerce.Domain.Entities;
 
 namespace ECommerce.Application.Converters;
@@ -13,21 +14,33 @@ public static class CartItemConverter
         {
             CartId = cartId,
             ProductId = dto.ProductId,
+            SubscriptionPlanId = dto.SubscriptionPlanId,
             Quantity = dto.Quantity
         };
     }
 
     public static CartItemResponseDto ToDto(CartItem entity)
     {
+        var unitPrice =
+            entity.SubscriptionPlan?.DiscountPrice
+            ?? entity.SubscriptionPlan?.Price
+            ?? entity.Product.DiscountPrice
+            ?? entity.Product.Price;
+
         return new CartItemResponseDto
         {
             Id = entity.Id,
             ProductId = entity.ProductId,
             ProductName = entity.Product.Name,
-            UnitPrice = entity.Product.Price,
+            SubscriptionPlanId = entity.SubscriptionPlanId,
+            SubscriptionPlanName = entity.SubscriptionPlan is null
+                ? null
+                : $"{entity.Product.Name} - {entity.SubscriptionPlan.DurationMonths} ay",
+            DurationMonths = entity.SubscriptionPlan?.DurationMonths,
+            UnitPrice = unitPrice,
             ImageUrl = entity.Product.ImageUrl,
             Quantity = entity.Quantity,
-            TotalPrice = entity.Product.Price * entity.Quantity
+            TotalPrice = unitPrice * entity.Quantity
         };
     }
 
